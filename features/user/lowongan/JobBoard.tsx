@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
+import Select from "@/components/ui/Select";
+import SlidingTabs from "@/components/ui/SlidingTabs";
 import { fetchJobs, messageOf } from "./api";
 import JobCard from "./JobCard";
 import Pager from "./Pager";
@@ -9,22 +11,30 @@ import type { JobCounts, JobListResponse, ListParams } from "./types";
 
 type Result = { key: string; data?: JobListResponse; error?: string };
 
-const TABS: { value: ListParams["type"]; label: string; count: keyof JobCounts }[] = [
-  { value: "", label: "Semua", count: "total" },
+type Tab = "semua" | Exclude<ListParams["type"], "">;
+
+const TABS: { value: Tab; label: string; count: keyof JobCounts }[] = [
+  { value: "semua", label: "Semua", count: "total" },
   { value: "kerja", label: "Kerja", count: "kerja" },
   { value: "magang", label: "Magang", count: "magang" },
+];
+
+const SORT_OPTIONS: { value: ListParams["sort"]; label: string }[] = [
+  { value: "terbaru", label: "Urutkan: Terbaru" },
+  { value: "segera-tutup", label: "Urutkan: Segera ditutup" },
 ];
 
 export default function JobBoard() {
   const [qInput, setQInput] = useState("");
   const [q, setQ] = useState("");
-  const [type, setType] = useState<ListParams["type"]>("");
+  const [tab, setTab] = useState<Tab>("semua");
   const [sort, setSort] = useState<ListParams["sort"]>("terbaru");
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const listTop = useRef<HTMLDivElement>(null);
 
+  const type: ListParams["type"] = tab === "semua" ? "" : tab;
   const key = JSON.stringify({ q, type, sort, page, attempt });
   const loading = result?.key !== key;
   const data = result?.data;
@@ -64,7 +74,7 @@ export default function JobBoard() {
   const reset = () => {
     setQInput("");
     setQ("");
-    setType("");
+    setTab("semua");
     setPage(1);
   };
 
@@ -86,11 +96,11 @@ export default function JobBoard() {
       </header>
 
       {/* Pencarian, tipe, urutan */}
-      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="shell-ui mt-6 flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search
-            size={17}
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+            size={16}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
           />
           <input
             type="text"
@@ -98,67 +108,57 @@ export default function JobBoard() {
             onChange={(e) => setQInput(e.target.value)}
             placeholder="Cari posisi atau lokasi…"
             aria-label="Cari lowongan"
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-10 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/20"
+            className="w-full rounded-xl border border-softgrey bg-white py-2.5 pl-10 pr-9 text-[13px] font-medium text-ink outline-none transition placeholder:font-normal placeholder:text-muted/70 hover:border-muted/40 focus:border-brand focus:ring-4 focus:ring-brand/10"
           />
           {qInput && (
             <button
               type="button"
               onClick={() => setQInput("")}
               aria-label="Hapus pencarian"
-              className="absolute right-2.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-ink"
+              className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted transition hover:bg-softgrey hover:text-ink"
             >
-              <X size={15} />
+              <X size={14} />
             </button>
           )}
         </div>
 
-        <div
-          role="group"
-          aria-label="Tipe lowongan"
-          className="inline-flex self-start rounded-xl bg-slate-200/70 p-1 lg:self-auto"
-        >
-          {TABS.map((t) => {
-            const active = type === t.value;
-            return (
-              <button
-                key={t.label}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setType(t.value);
-                  setPage(1);
-                }}
-                className={`h-9 rounded-lg px-3.5 text-sm font-semibold transition ${
-                  active ? "bg-white text-ink shadow-sm" : "text-slate-500 hover:text-ink"
-                }`}
-              >
+        <SlidingTabs
+          variant="field"
+          fill
+          ariaLabel="Tipe lowongan"
+          value={tab}
+          onChange={(v) => {
+            setTab(v);
+            setPage(1);
+          }}
+          options={TABS.map((t) => ({
+            value: t.value,
+            label: (
+              <>
                 {t.label}
                 {counts && (
-                  <span className={`ml-1.5 text-xs font-medium ${active ? "text-brand" : "text-slate-400"}`}>
+                  <span
+                    className={`ml-1.5 text-xs font-medium transition-colors duration-300 ${
+                      tab === t.value ? "text-brand" : "text-muted/70"
+                    }`}
+                  >
                     {counts[t.count]}
                   </span>
                 )}
-              </button>
-            );
-          })}
-        </div>
+              </>
+            ),
+          }))}
+        />
 
-        <div className="relative">
-          <select
+        <div className="w-full lg:w-56">
+          <Select
+            ariaLabel="Urutkan lowongan"
             value={sort}
-            onChange={(e) => {
-              setSort(e.target.value as ListParams["sort"]);
+            options={SORT_OPTIONS}
+            onChange={(v) => {
+              setSort(v);
               setPage(1);
             }}
-            aria-label="Urutkan lowongan"
-            className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-4 pr-10 text-sm font-medium text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 lg:w-48"
-          >
-            <option value="terbaru">Terbaru</option>
-            <option value="segera-tutup">Segera ditutup</option>
-          </select>
-          <ChevronDown
-            size={16}
-            className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"
           />
         </div>
       </div>
@@ -216,12 +216,13 @@ export default function JobBoard() {
               Menampilkan {data.meta.from ?? 0}–{data.meta.to ?? 0} dari {data.meta.total} lowongan
             </p>
             <div
+              key={result?.key}
               className={`grid gap-4 transition-opacity md:grid-cols-2 2xl:grid-cols-3 ${
                 loading ? "opacity-60" : ""
               }`}
             >
-              {data.data.map((job) => (
-                <JobCard key={job.id} job={job} />
+              {data.data.map((job, i) => (
+                <JobCard key={job.id} job={job} index={i} />
               ))}
             </div>
             <Pager page={data.meta.current_page} last={data.meta.last_page} onChange={goToPage} />

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { USER_BASE } from "@/lib/routes";
@@ -5,13 +6,14 @@ import { TONE_STYLE, deadlineInfo } from "./helpers";
 import TypeTag from "./TypeTag";
 import type { Job } from "./types";
 
-export default function JobCard({ job }: Readonly<{ job: Job }>) {
+export default function JobCard({ job, index = 0 }: Readonly<{ job: Job; index?: number }>) {
   const info = deadlineInfo(job);
 
   return (
     <Link
       href={`${USER_BASE}/lowongan/${job.id}`}
-      className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-brand/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      style={{ "--i": index } as CSSProperties}
+      className="shell-rise group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-brand/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
     >
       <div className="flex items-center gap-2.5">
         <TypeTag type={job.type} />

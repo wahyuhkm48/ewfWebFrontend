@@ -544,3 +544,24 @@
 .shell-foot .shell-item[data-active="true"] {
   background: var(--s-side-hover);
 }
+
+/* Komponen UI bersama (Select, SlidingTabs) memakai token warna shell
+   supaya tampilannya serasi di area admin maupun user. */
+.shell-ui {
+  --color-white: var(--s-surface);
+  --color-ink: var(--s-ink);
+  --color-muted: var(--s-muted);
+  --color-softgrey: var(--s-line);
+}
+
+/* Elemen muncul dengan naik tipis, berurutan lewat variabel --i */
+@keyframes shell-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.shell-rise {
+  animation: shell-rise 0.4s var(--s-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}

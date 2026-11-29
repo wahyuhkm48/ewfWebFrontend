@@ -21,8 +21,9 @@ type Props<T extends string> = {
    * segment = toggle kecil dengan pill oranye
    * soft    = toggle kecil berlatar abu-abu dengan pill putih
    * track   = pilihan sekunder: landasan abu-abu lembut, pill oranye, tanpa bayangan tebal
+   * field   = filter di toolbar: tinggi sama dengan Select (±42px), pill putih di landasan abu-abu
    */
-  variant?: "pill" | "segment" | "soft" | "track";
+  variant?: "pill" | "segment" | "soft" | "track" | "field";
   /** true = di HP selebar penuh dan tiap pilihan sama lebar; di layar ≥ sm kembali ke ukuran isi */
   fill?: boolean;
 };
@@ -59,6 +60,14 @@ const STYLES = {
     active: "text-white",
     activeFallback: "bg-brand",
     inactive: "text-ink hover:text-brand",
+  },
+  field: {
+    root: "rounded-xl bg-softgrey p-1",
+    item: "rounded-lg px-4 py-[0.4375rem] text-[13px]",
+    indicator: "rounded-lg bg-white shadow-sm",
+    active: "text-ink",
+    activeFallback: "bg-white shadow-sm",
+    inactive: "text-muted hover:text-ink",
   },
 } as const;
 
