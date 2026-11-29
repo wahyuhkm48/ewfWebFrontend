@@ -540,20 +540,6 @@
   }
 }
 
-/* Badge angka di menu (mis. notifikasi) */
-.shell-badge {
-  display: grid;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #ef4444;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-}
-
 /* Item footer yang aktif (mis. halaman Bantuan) */
 .shell-foot .shell-item[data-active="true"] {
   background: var(--s-side-hover);

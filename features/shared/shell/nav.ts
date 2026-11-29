@@ -6,8 +6,6 @@ export type ShellNavItem = {
   icon: LucideIcon;
   /** true = hanya aktif bila path persis sama (untuk /admin dan /dashboard) */
   exact?: boolean;
-  /** Angka kecil di kanan menu, mis. jumlah notifikasi */
-  badge?: string;
 };
 
 export function isActive(pathname: string, item: Pick<ShellNavItem, "href" | "exact">) {
