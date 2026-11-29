@@ -16,6 +16,7 @@ import {
   Sparkles,
   UsersRound,
 } from "lucide-react";
+import { USER_BASE } from "@/lib/routes";
 import { useUserName } from "./useUserName";
 
 const recommendations = [
@@ -109,7 +110,7 @@ export default function DashboardPage() {
                     <p className="mt-1 text-xs text-slate-500">Pilihan peluang karier minggu ini</p>
                   </div>
                   <Link
-                    href="#recommendations"
+                    href={`${USER_BASE}/lowongan`}
                     className="inline-flex items-center gap-1 text-xs font-bold text-sapphire hover:underline"
                   >
                     Semua lowongan <ChevronRight size={14} />
