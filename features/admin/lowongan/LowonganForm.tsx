@@ -82,7 +82,7 @@ export default function LowonganForm({ job }: Readonly<{ job?: JobPosting }>) {
   const field = (name: keyof JobInput) => ({ "data-invalid": !!errors[name] });
 
   return (
-    <section className="admin-page">
+    <section className="shell-page">
       <div className="lw-head">
         <div>
           <h1>{editing ? "Edit Lowongan" : "Buat Lowongan"}</h1>

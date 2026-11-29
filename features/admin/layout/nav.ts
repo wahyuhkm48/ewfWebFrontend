@@ -5,18 +5,10 @@ import {
   LayoutDashboard,
   ScrollText,
   UsersRound,
-  type LucideIcon,
 } from "lucide-react";
+import type { ShellNavItem } from "@/features/shared/shell/nav";
 
-export type AdminNavItem = {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  /** true = hanya aktif bila path persis sama (untuk /admin) */
-  exact?: boolean;
-};
-
-export const adminNav: AdminNavItem[] = [
+export const adminNav: ShellNavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
   { label: "Lowongan", href: "/admin/lowongan", icon: BriefcaseBusiness },
   { label: "Pelamar", href: "/admin/pelamar", icon: UsersRound },
@@ -24,8 +16,3 @@ export const adminNav: AdminNavItem[] = [
   { label: "Laporan", href: "/admin/laporan", icon: BarChart3 },
   { label: "Audit Log", href: "/admin/audit-log", icon: ScrollText },
 ];
-
-export function isActive(pathname: string, item: AdminNavItem) {
-  if (item.exact) return pathname === item.href;
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
-}

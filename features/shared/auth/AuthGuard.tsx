@@ -4,16 +4,22 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { ApiError } from "@/lib/api";
-import { clearSession, fetchMe, getToken, homePathFor } from "@/features/auth/api";
+import { clearSession, fetchMe, getToken, homePathFor, type AuthUser } from "@/features/auth/api";
 
 type Status = "checking" | "ok" | "error";
 
+type Props = {
+  /** Peran yang boleh membuka halaman ini */
+  role: AuthUser["role"];
+  children: ReactNode;
+};
+
 /**
- * Memeriksa sesi ke server sebelum halaman admin tampil.
+ * Memeriksa sesi ke server sebelum halaman tampil.
  * Ini hanya lapisan kenyamanan (UX). Perlindungan sebenarnya ada di API:
  * setiap endpoint admin dijaga middleware "admin" dan akan membalas 403.
  */
-export default function AdminGuard({ children }: Readonly<{ children: ReactNode }>) {
+export default function AuthGuard({ role, children }: Readonly<Props>) {
   const router = useRouter();
   const [status, setStatus] = useState<Status>("checking");
   const [attempt, setAttempt] = useState(0);
@@ -31,7 +37,7 @@ export default function AdminGuard({ children }: Readonly<{ children: ReactNode 
         const user = await fetchMe();
         if (cancelled) return;
 
-        if (user.role !== "admin") {
+        if (user.role !== role) {
           router.replace(homePathFor(user.role));
           return;
         }
@@ -47,7 +53,7 @@ export default function AdminGuard({ children }: Readonly<{ children: ReactNode 
           return;
         }
 
-        // Gangguan jaringan/server: jangan mengeluarkan admin, beri kesempatan mencoba lagi
+        // Gangguan jaringan/server: jangan mengeluarkan pengguna, beri kesempatan mencoba lagi
         setStatus("error");
       }
     };
@@ -57,7 +63,7 @@ export default function AdminGuard({ children }: Readonly<{ children: ReactNode 
     return () => {
       cancelled = true;
     };
-  }, [attempt, router]);
+  }, [attempt, router, role]);
 
   if (status === "ok") return <>{children}</>;
 
