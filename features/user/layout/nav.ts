@@ -15,6 +15,6 @@ export const userNav: ShellNavItem[] = [
   { label: "Lamaran Saya", href: "/dashboard/lamaran-saya", icon: FileText },
   { label: "Profil & Dokumen", href: "/dashboard/profil", icon: UserRound },
   { label: "Jadwal", href: "/dashboard/jadwal", icon: CalendarDays },
-  { label: "Notifikasi", href: "/dashboard/notifikasi", icon: Bell, badge: "2" },
+  { label: "Notifikasi", href: "/dashboard/notifikasi", icon: Bell },
   { label: "Pengaturan Akun", href: "/dashboard/pengaturan-akun", icon: Settings },
 ];

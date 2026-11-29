@@ -107,7 +107,7 @@ export default function AppSidebar({
           style={{ "--s-active": Math.max(activeIndex, 0) } as CSSProperties}
         />
 
-        {nav.map(({ label, href, icon: Icon, badge }, i) => {
+        {nav.map(({ label, href, icon: Icon }, i) => {
           const active = i === activeIndex;
 
           return (
@@ -123,10 +123,7 @@ export default function AppSidebar({
               <span className="shell-ico">
                 <Icon size={20} strokeWidth={active ? 2.2 : 1.9} />
               </span>
-              <span className="shell-label">
-                <span>{label}</span>
-                {badge && <span className="shell-badge">{badge}</span>}
-              </span>
+              <span className="shell-label">{label}</span>
               <span className="shell-tip" aria-hidden="true">
                 {label}
               </span>
