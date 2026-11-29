@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import { ADMIN_BASE, USER_BASE } from "@/lib/routes";
 
 export type AuthUser = {
   id: number;
@@ -52,7 +53,7 @@ export function clearSession() {
 
 /** Halaman tujuan setelah masuk, sesuai peran. */
 export const homePathFor = (role: AuthUser["role"]) =>
-  role === "admin" ? "/admin" : "/dashboard";
+  role === "admin" ? ADMIN_BASE : USER_BASE;
 
 /** Seperti api(), tetapi menyertakan token pengguna yang sedang masuk. */
 export function authApi<T>(path: string, init: RequestInit = {}) {

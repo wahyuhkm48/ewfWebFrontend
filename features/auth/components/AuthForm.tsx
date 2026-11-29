@@ -90,7 +90,7 @@ export default function AuthForm({ mode, active, onSwitch, className = "" }: Pro
     try {
       const res = await (mode === "signup" ? register : login)({ email: value, password });
       saveSession(res);
-      router.push(homePathFor(res.user.role)); // admin ke /admin, pengguna biasa ke /dashboard
+      router.push(homePathFor(res.user.role)); // admin ke /dashboard, pengguna biasa ke /user/dashboard
     } catch (err) {
       setLoading(false);
       if (err instanceof ApiError) {
