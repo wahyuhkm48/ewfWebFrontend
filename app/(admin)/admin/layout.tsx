@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import AdminGuard from "@/features/admin/layout/AdminGuard";
+import AuthGuard from "@/features/shared/auth/AuthGuard";
 import AdminShell from "@/features/admin/layout/AdminShell";
 
 export const metadata: Metadata = {
@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <AdminGuard>
+    <AuthGuard role="admin">
       <AdminShell>{children}</AdminShell>
-    </AdminGuard>
+    </AuthGuard>
   );
 }

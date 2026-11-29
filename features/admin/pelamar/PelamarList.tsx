@@ -159,7 +159,7 @@ export default function PelamarList() {
   const meta = data?.meta;
 
   return (
-    <section className="admin-page">
+    <section className="shell-page">
       <div className="lw-head">
         <div>
           <h1>Daftar Pelamar</h1>

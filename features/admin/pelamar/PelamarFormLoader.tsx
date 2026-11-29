@@ -26,7 +26,7 @@ export default function PelamarFormLoader({ id }: Readonly<{ id?: string }>) {
 
   if (!state || state.key !== key) {
     return (
-      <section className="admin-page">
+      <section className="shell-page">
         <div className="lw-section"><div className="lw-skel" style={{ width: "40%", height: 22 }} /></div>
       </section>
     );
@@ -34,7 +34,7 @@ export default function PelamarFormLoader({ id }: Readonly<{ id?: string }>) {
 
   if (state.error || !state.jobs) {
     return (
-      <section className="admin-page">
+      <section className="shell-page">
         <div className="lw-error" style={{ margin: 0 }}>{state.error ?? "Data tidak ditemukan."}</div>
       </section>
     );

@@ -88,7 +88,7 @@ export default function PelamarForm({ jobs, applicant }: Readonly<Props>) {
   const invalid = (name: string) => ({ "data-invalid": !!errors[name] });
 
   return (
-    <section className="admin-page">
+    <section className="shell-page">
       <div className="lw-head">
         <div>
           <h1>{editing ? "Edit Pelamar" : "Tambah Pelamar Manual"}</h1>

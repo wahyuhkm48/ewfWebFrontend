@@ -103,7 +103,7 @@ export default function LowonganList() {
   const meta = data?.meta;
 
   return (
-    <section className="admin-page">
+    <section className="shell-page">
       <div className="lw-head">
         <div>
           <h1>Daftar Lowongan Kerja</h1>
