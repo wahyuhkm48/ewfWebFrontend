@@ -32,7 +32,7 @@ function fromJob(job: JobPosting): JobInput {
     type: job.type,
     location: job.location ?? "",
     description: job.description ?? "",
-    required_documents: job.required_documents,
+    required_documents: job.required_documents ?? ["cv"],
     quota: job.quota,
     deadline: job.deadline,
     is_active: job.is_active,
