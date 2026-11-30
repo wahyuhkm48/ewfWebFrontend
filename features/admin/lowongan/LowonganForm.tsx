@@ -70,7 +70,7 @@ export default function LowonganForm({ job }: Readonly<{ job?: JobPosting }>) {
       const payload = { ...form, title: form.title.trim() };
       if (job) await updateJob(String(job.id), payload);
       else await createJob(payload);
-      router.push("/admin/lowongan");
+      router.push("/dashboard/lowongan");
       router.refresh();
     } catch (err) {
       if (err instanceof LowonganError && Object.keys(err.fields).length) setErrors(err.fields);
@@ -88,7 +88,7 @@ export default function LowonganForm({ job }: Readonly<{ job?: JobPosting }>) {
           <h1>{editing ? "Edit Lowongan" : "Buat Lowongan"}</h1>
           <p>{editing ? "Perbarui informasi lowongan." : "Isi detail lowongan yang akan dibuka."}</p>
         </div>
-        <Link href="/admin/lowongan" className="lw-btn ghost">
+        <Link href="/dashboard/lowongan" className="lw-btn ghost">
           <ArrowLeft size={18} /> Kembali
         </Link>
       </div>
@@ -204,7 +204,7 @@ export default function LowonganForm({ job }: Readonly<{ job?: JobPosting }>) {
         {formError && <div className="lw-error" style={{ margin: 0 }}>{formError}</div>}
 
         <div className="lw-foot">
-          <Link href="/admin/lowongan" className="lw-btn ghost">Batal</Link>
+          <Link href="/dashboard/lowongan" className="lw-btn ghost">Batal</Link>
           <button type="submit" className="lw-btn" disabled={saving}>
             <Save size={18} /> {saving ? "Menyimpan…" : editing ? "Simpan Perubahan" : "Buat Lowongan"}
           </button>

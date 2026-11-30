@@ -165,7 +165,7 @@ export default function PelamarList() {
           <h1>Daftar Pelamar</h1>
           <p>Kelola kandidat yang masuk dan proses tahapan seleksinya.</p>
         </div>
-        <Link href="/admin/pelamar/baru" className="lw-btn">
+        <Link href="/dashboard/pelamar/baru" className="lw-btn">
           <Plus size={18} /> Tambah Pelamar Manual
         </Link>
       </div>
@@ -282,7 +282,7 @@ export default function PelamarList() {
                   </td>
                   <td className="lw-right">
                     <span className="lw-actions">
-                      <Link href={`/admin/pelamar/${a.id}/edit`} className="lw-icon-btn" aria-label={`Edit ${a.name}`}>
+                      <Link href={`/dashboard/pelamar/${a.id}/edit`} className="lw-icon-btn" aria-label={`Edit ${a.name}`}>
                         <Pencil size={17} />
                       </Link>
                       <button

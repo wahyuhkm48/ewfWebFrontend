@@ -109,7 +109,7 @@ export default function LowonganList() {
           <h1>Daftar Lowongan Kerja</h1>
           <p>Kelola lowongan kerja dan magang yang tampil di website.</p>
         </div>
-        <Link href="/admin/lowongan/baru" className="lw-btn">
+        <Link href="/dashboard/lowongan/baru" className="lw-btn">
           <Plus size={18} /> Buat Lowongan
         </Link>
       </div>
@@ -208,7 +208,7 @@ export default function LowonganList() {
                   </td>
                   <td className="lw-right">
                     <span className="lw-actions">
-                      <Link href={`/admin/lowongan/${job.id}/edit`} className="lw-icon-btn" aria-label={`Edit ${job.title}`}>
+                      <Link href={`/dashboard/lowongan/${job.id}/edit`} className="lw-icon-btn" aria-label={`Edit ${job.title}`}>
                         <Pencil size={17} />
                       </Link>
                       <button

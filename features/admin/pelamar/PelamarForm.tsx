@@ -76,7 +76,7 @@ export default function PelamarForm({ jobs, applicant }: Readonly<Props>) {
     try {
       if (applicant) await updateApplicant(String(applicant.id), form);
       else await createApplicant(form);
-      router.push("/admin/pelamar");
+      router.push("/dashboard/pelamar");
       router.refresh();
     } catch (err) {
       if (err instanceof LowonganError && Object.keys(err.fields).length) setErrors(err.fields);
@@ -94,7 +94,7 @@ export default function PelamarForm({ jobs, applicant }: Readonly<Props>) {
           <h1>{editing ? "Edit Pelamar" : "Tambah Pelamar Manual"}</h1>
           <p>{editing ? "Perbarui data pelamar." : "Catat pelamar yang masuk di luar form website."}</p>
         </div>
-        <Link href="/admin/pelamar" className="lw-btn ghost">
+        <Link href="/dashboard/pelamar" className="lw-btn ghost">
           <ArrowLeft size={18} /> Kembali
         </Link>
       </div>
@@ -209,7 +209,7 @@ export default function PelamarForm({ jobs, applicant }: Readonly<Props>) {
         {formError && <div className="lw-error" style={{ margin: 0 }}>{formError}</div>}
 
         <div className="lw-foot">
-          <Link href="/admin/pelamar" className="lw-btn ghost">Batal</Link>
+          <Link href="/dashboard/pelamar" className="lw-btn ghost">Batal</Link>
           <button type="submit" className="lw-btn" disabled={saving}>
             <Save size={18} /> {saving ? "Menyimpan…" : editing ? "Simpan Perubahan" : "Tambah Pelamar"}
           </button>
