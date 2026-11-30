@@ -6,7 +6,11 @@ import { TONE_STYLE, deadlineInfo } from "./helpers";
 import TypeTag from "./TypeTag";
 import type { Job } from "./types";
 
-export default function JobCard({ job, index = 0 }: Readonly<{ job: Job; index?: number }>) {
+export default function JobCard({
+  job,
+  index = 0,
+  applied = false,
+}: Readonly<{ job: Job; index?: number; applied?: boolean }>) {
   const info = deadlineInfo(job);
 
   return (
@@ -18,6 +22,7 @@ export default function JobCard({ job, index = 0 }: Readonly<{ job: Job; index?:
       <div className="flex items-center gap-2.5">
         <TypeTag type={job.type} />
         {job.is_new && <span className="text-xs font-semibold text-brand">Baru</span>}
+        {applied && <span className="text-xs font-semibold text-green-700">Sudah dilamar</span>}
       </div>
 
       <h3 className="mt-3.5 font-display text-[1.05rem] font-bold leading-snug text-ink transition group-hover:text-brand">
@@ -39,7 +44,7 @@ export default function JobCard({ job, index = 0 }: Readonly<{ job: Job; index?:
         <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <span className={`text-xs font-medium ${TONE_STYLE[info.tone]}`}>{info.text}</span>
           <span className="inline-flex items-center gap-1 text-sm font-semibold text-ink transition group-hover:text-brand">
-            Lihat detail
+            {applied ? "Lihat detail" : "Lihat & lamar"}
             <ArrowRight size={15} className="transition group-hover:translate-x-0.5" />
           </span>
         </div>
