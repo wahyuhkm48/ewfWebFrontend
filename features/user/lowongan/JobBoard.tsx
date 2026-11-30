@@ -6,8 +6,10 @@ import Select from "@/components/ui/Select";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import { fetchOpenJobs, messageOf } from "./api";
 import JobCard from "./JobCard";
+import JobSkeletons from "./JobSkeletons";
 import Pager from "./Pager";
 import type { Job, JobType } from "./types";
+import { useSettled } from "./useSettled";
 
 type Tab = "semua" | JobType;
 type Sort = "terbaru" | "segera-tutup";
@@ -18,6 +20,7 @@ type Load =
   | { status: "ready"; jobs: Job[]; total: number };
 
 const PAGE_SIZE = 12; // habis dibagi 2 dan 3 kolom, jadi grid selalu rapi
+const FILTER_DELAY_MS = 300; // jeda singkat agar skeleton terlihat saat filter berubah
 
 const TABS: { value: Tab; label: string }[] = [
   { value: "semua", label: "Semua" },
@@ -57,28 +60,34 @@ export default function JobBoard() {
   }, [attempt]);
 
   const jobs = load.status === "ready" ? load.jobs : null;
-  const term = q.trim().toLowerCase();
+
+  // Kontrol langsung berubah, daftar baru diperbarui setelah jeda singkat.
+  // Selama jeda itu skeleton ditampilkan. Saat mengetik, jeda ini juga berfungsi sebagai debounce.
+  const criteria = useMemo(() => ({ q, tab, sort, page }), [q, tab, sort, page]);
+  const applied = useSettled(criteria, FILTER_DELAY_MS);
+  const settling = applied !== criteria;
+  const term = applied.q.trim().toLowerCase();
 
   const visible = useMemo(() => {
     if (!jobs) return [];
 
     const list = jobs.filter(
       (j) =>
-        (tab === "semua" || j.type === tab) &&
+        (applied.tab === "semua" || j.type === applied.tab) &&
         (!term ||
           j.title.toLowerCase().includes(term) ||
           (j.location ?? "").toLowerCase().includes(term)),
     );
 
     return list.sort(
-      sort === "segera-tutup"
+      applied.sort === "segera-tutup"
         ? (a, b) => a.days_left - b.days_left || b.id - a.id
         : (a, b) => b.id - a.id,
     );
-  }, [jobs, tab, term, sort]);
+  }, [jobs, applied.tab, term, applied.sort]);
 
   const lastPage = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
-  const current = Math.min(page, lastPage);
+  const current = Math.min(applied.page, lastPage);
   const from = (current - 1) * PAGE_SIZE;
   const pageItems = visible.slice(from, from + PAGE_SIZE);
 
@@ -105,7 +114,7 @@ export default function JobBoard() {
   }
 
   // Teks saat hasil kosong, menyesuaikan penyebabnya
-  const tabLabel = (TABS.find((t) => t.value === tab)?.label ?? "").toLowerCase();
+  const tabLabel = (TABS.find((t) => t.value === applied.tab)?.label ?? "").toLowerCase();
   let emptyTitle = `Belum ada lowongan ${tabLabel} saat ini`;
   let emptyText = "Silakan lihat tipe lain, atau cek kembali dalam beberapa hari.";
   if (jobs && jobs.length === 0) {
@@ -219,19 +228,8 @@ export default function JobBoard() {
               Coba lagi
             </button>
           </div>
-        ) : load.status === "loading" ? (
-          <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3" role="status">
-            <span className="sr-only">Memuat lowongan…</span>
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} aria-hidden="true" className="animate-pulse rounded-2xl border border-slate-200 bg-white p-5">
-                <div className="h-5 w-16 rounded-md bg-slate-100" />
-                <div className="mt-4 h-5 w-3/4 rounded bg-slate-100" />
-                <div className="mt-3 h-4 w-1/3 rounded bg-slate-100" />
-                <div className="mt-4 h-4 w-full rounded bg-slate-100" />
-                <div className="mt-2 h-4 w-5/6 rounded bg-slate-100" />
-              </div>
-            ))}
-          </div>
+        ) : load.status === "loading" || settling ? (
+          <JobSkeletons />
         ) : visible.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-14 text-center">
             <p className="font-display text-base font-bold text-ink">{emptyTitle}</p>
@@ -254,7 +252,7 @@ export default function JobBoard() {
 
             {/* key berubah saat tab/urutan/halaman berganti, sehingga kartu muncul bergantian lagi */}
             <div
-              key={`${tab}|${sort}|${current}`}
+              key={`${applied.tab}|${applied.sort}|${current}`}
               className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3"
             >
               {pageItems.map((job, i) => (
