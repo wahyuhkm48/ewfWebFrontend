@@ -1,18 +1,14 @@
 import { api, ApiError } from "@/lib/api";
-import type { Job, JobListResponse, ListParams } from "./types";
+import type { Job, JobListResponse } from "./types";
 
-export const PER_PAGE = 12; // habis dibagi 2 dan 3 kolom, jadi grid selalu rapi
+/** Banyak lowongan yang diambil sekaligus. Penyaringan dan halaman dikerjakan di browser. */
+const FETCH_LIMIT = 100;
 
-export function fetchJobs(p: ListParams, signal?: AbortSignal) {
-  const qs = new URLSearchParams({
-    page: String(p.page),
-    per_page: String(PER_PAGE),
-    sort: p.sort,
+export function fetchOpenJobs(signal?: AbortSignal) {
+  return api<JobListResponse>(`/jobs?per_page=${FETCH_LIMIT}&sort=terbaru`, {
+    signal,
+    cache: "no-store",
   });
-  if (p.q) qs.set("q", p.q);
-  if (p.type) qs.set("type", p.type);
-
-  return api<JobListResponse>(`/jobs?${qs}`, { signal, cache: "no-store" });
 }
 
 export async function fetchJob(id: string, signal?: AbortSignal): Promise<Job> {
