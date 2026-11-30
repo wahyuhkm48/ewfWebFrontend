@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, MapPin, MessageCircle } from "lucide-react";
+import { ArrowLeft, MapPin } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import { whatsappUrl } from "@/lib/contact";
 import { formatDate } from "@/lib/format";
 import { USER_BASE } from "@/lib/routes";
 import { fetchJob, messageOf } from "./api";
+import ApplyPanel from "./ApplyPanel";
 import { TONE_STYLE, TYPE_LABEL, deadlineInfo } from "./helpers";
 import TypeTag from "./TypeTag";
 import type { Job } from "./types";
@@ -146,20 +147,7 @@ export default function JobDetail({ id }: Readonly<{ id: string }>) {
           <p className={`mt-3 text-sm font-medium ${TONE_STYLE[info.tone]}`}>{info.text}</p>
 
           {job.is_open ? (
-            <>
-              <a
-                href={waLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white transition hover:brightness-110"
-              >
-                <MessageCircle size={17} />
-                Tanya via WhatsApp
-              </a>
-              <p className="mt-3 text-xs leading-5 text-slate-500">
-                Tim kami siap membantu menjawab pertanyaan seputar posisi ini.
-              </p>
-            </>
+            <ApplyPanel job={job} waLink={waLink} />
           ) : (
             <div className="mt-5 rounded-xl bg-slate-50 px-4 py-3.5 text-sm leading-6 text-slate-600">
               Lowongan ini sudah ditutup.{" "}

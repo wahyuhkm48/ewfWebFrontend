@@ -1,3 +1,5 @@
+import type { DocumentType } from "@/features/shared/documents";
+
 export type JobType = "kerja" | "magang";
 
 export type Job = {
@@ -11,6 +13,8 @@ export type Job = {
   days_left: number; // negatif = sudah lewat
   is_open: boolean;
   is_new: boolean;
+  required_documents: DocumentType[];
+  is_full: boolean; // kuota pelamar sudah terpenuhi
 };
 
 export type JobCounts = { total: number; kerja: number; magang: number };
