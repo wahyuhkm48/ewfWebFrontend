@@ -7,6 +7,7 @@ import CompletenessCard from "./CompletenessCard";
 import DocumentsCard from "./DocumentsCard";
 import ExperienceEditor from "./ExperienceEditor";
 import Field, { INPUT } from "./Field";
+import ProfileSkeleton from "./ProfileSkeleton";
 import { fetchProfile, saveProfile, toForm } from "./api";
 import { EDUCATION_OPTIONS } from "./helpers";
 import type { ProfileData, ProfileForm } from "./types";
@@ -46,13 +47,7 @@ export default function ProfilePage() {
       </header>
 
       <div className="mt-6">
-        {load.status === "loading" && (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]" role="status">
-            <span className="sr-only">Memuat profil…</span>
-            <div aria-hidden="true" className="h-96 animate-pulse rounded-2xl border border-slate-200 bg-white" />
-            <div aria-hidden="true" className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white" />
-          </div>
-        )}
+        {load.status === "loading" && <ProfileSkeleton />}
 
         {load.status === "error" && (
           <div className={`${CARD} text-center`}>

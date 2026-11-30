@@ -7,8 +7,30 @@ import { formatDate } from "@/lib/format";
 import { USER_BASE } from "@/lib/routes";
 import TypeTag from "../lowongan/TypeTag";
 import { fetchMyApplications } from "./api";
+import ApplicationsSkeleton from "./ApplicationsSkeleton";
 import { STATUS, STEPS } from "./status";
 import type { MyApplication } from "./types";
+
+const GUIDE = [
+  {
+    title: "Lengkapi profil",
+    text: "Isi data diri dan pendidikan, lalu unggah CV. Cukup sekali.",
+    href: `${USER_BASE}/profil`,
+    cta: "Buka profil",
+  },
+  {
+    title: "Pilih lowongan",
+    text: "Lihat posisi yang sedang dibuka dan baca persyaratannya.",
+    href: `${USER_BASE}/lowongan`,
+    cta: "Lihat lowongan",
+  },
+  {
+    title: "Kirim lamaran",
+    text: "Tekan Lamar di halaman lowongan. Statusnya akan muncul di sini.",
+    href: null,
+    cta: "",
+  },
+];
 
 type Load =
   | { status: "loading" }
@@ -45,14 +67,7 @@ export default function MyApplications() {
       </header>
 
       <div className="mt-6">
-        {load.status === "loading" && (
-          <div className="space-y-4" role="status">
-            <span className="sr-only">Memuat lamaran…</span>
-            {[0, 1].map((i) => (
-              <div key={i} aria-hidden="true" className="h-44 animate-pulse rounded-2xl border border-slate-200 bg-white" />
-            ))}
-          </div>
-        )}
+        {load.status === "loading" && <ApplicationsSkeleton />}
 
         {load.status === "error" && (
           <div className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center">
@@ -72,17 +87,28 @@ export default function MyApplications() {
         )}
 
         {load.status === "ready" && load.items.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-14 text-center">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-12 text-center">
             <p className="font-display text-base font-bold text-ink">Anda belum melamar posisi apa pun</p>
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-              Lihat posisi yang sedang dibuka, lalu lamar yang paling sesuai dengan Anda.
+              Begini cara melamar di Equityworld Futures:
             </p>
-            <Link
-              href={`${USER_BASE}/lowongan`}
-              className="mt-5 inline-block rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110"
-            >
-              Lihat lowongan
-            </Link>
+
+            <ol className="mx-auto mt-6 grid max-w-3xl gap-4 text-left sm:grid-cols-3">
+              {GUIDE.map((s, i) => (
+                <li key={s.title} className="rounded-xl border border-slate-200 bg-white p-4">
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-brand/10 text-xs font-bold text-brand">
+                    {i + 1}
+                  </span>
+                  <p className="mt-3 text-sm font-semibold text-ink">{s.title}</p>
+                  <p className="mt-1 text-[13px] leading-5 text-slate-500">{s.text}</p>
+                  {s.href && (
+                    <Link href={s.href} className="mt-3 inline-block text-[13px] font-semibold text-brand hover:underline">
+                      {s.cta}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ol>
           </div>
         )}
 

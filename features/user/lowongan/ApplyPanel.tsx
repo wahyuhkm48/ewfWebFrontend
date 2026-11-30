@@ -10,6 +10,7 @@ import type { MyApplication } from "../lamaran/types";
 import { fetchProfile } from "../profil/api";
 import type { ProfileData } from "../profil/types";
 import ApplyDialog from "./ApplyDialog";
+import { ApplyPanelSkeleton } from "./DetailSkeletons";
 import type { Job } from "./types";
 
 type State = { jobId: number; profile?: ProfileData; applications?: MyApplication[] };
@@ -17,6 +18,7 @@ type State = { jobId: number; profile?: ProfileData; applications?: MyApplicatio
 export default function ApplyPanel({ job, waLink }: Readonly<{ job: Job; waLink: string }>) {
   const [state, setState] = useState<State | null>(null);
   const [open, setOpen] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -28,7 +30,7 @@ export default function ApplyPanel({ job, waLink }: Readonly<{ job: Job; waLink:
     return () => {
       cancelled = true;
     };
-  }, [job.id]);
+  }, [job.id, attempt]);
 
   const whatsapp = (
     <>
@@ -47,14 +49,49 @@ export default function ApplyPanel({ job, waLink }: Readonly<{ job: Job; waLink:
     </>
   );
 
-  if (!state || state.jobId !== job.id) {
-    return <div aria-hidden="true" className="mt-5 h-11 animate-pulse rounded-xl bg-slate-100" />;
-  }
+  if (!state || state.jobId !== job.id) return <ApplyPanelSkeleton />;
 
   const { profile, applications } = state;
 
-  // Status persyaratan gagal dimuat: jalur WhatsApp tetap tersedia
-  if (!profile || !applications) return <div className="mt-2">{whatsapp}</div>;
+  // Persyaratan gagal dimuat: jalur melamar tetap ada, server yang memeriksa saat lamaran dikirim
+  if (!profile || !applications) {
+    const reload = () => {
+      setState(null);
+      setAttempt((n) => n + 1);
+    };
+
+    return (
+      <div className="mt-5">
+        <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-600">
+          Persyaratan belum bisa diperiksa sekarang.{" "}
+          <button type="button" onClick={reload} className="font-semibold text-brand hover:underline">
+            Coba lagi
+          </button>
+        </p>
+
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="mt-4 w-full rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white transition hover:brightness-110"
+        >
+          Lamar Sekarang
+        </button>
+
+        {whatsapp}
+
+        {open && (
+          <ApplyDialog
+            job={job}
+            onClose={() => setOpen(false)}
+            onApplied={() => {
+              setOpen(false);
+              reload();
+            }}
+          />
+        )}
+      </div>
+    );
+  }
 
   if (applications.some((a) => a.job?.id === job.id)) {
     return (

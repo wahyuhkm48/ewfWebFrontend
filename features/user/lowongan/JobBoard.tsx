@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { Search, X } from "lucide-react";
 import Select from "@/components/ui/Select";
 import SlidingTabs from "@/components/ui/SlidingTabs";
+import { USER_BASE } from "@/lib/routes";
+import { fetchMyApplications } from "../lamaran/api";
+import { fetchProfile } from "../profil/api";
 import { fetchOpenJobs, messageOf } from "./api";
 import JobCard from "./JobCard";
 import JobSkeletons from "./JobSkeletons";
@@ -41,6 +45,8 @@ export default function JobBoard() {
   const [sort, setSort] = useState<Sort>("terbaru");
   const [page, setPage] = useState(1);
   const listTop = useRef<HTMLDivElement>(null);
+  // Kesiapan melamar dan lowongan yang sudah dilamar. Bila gagal dimuat, hanya banner dan lencana yang tidak tampil.
+  const [me, setMe] = useState<{ ready: boolean; appliedIds: number[] } | null>(null);
 
   // Ambil semua lowongan terbuka satu kali. Setelah itu semua filter berjalan di browser.
   useEffect(() => {
@@ -58,6 +64,24 @@ export default function JobBoard() {
 
     return () => controller.abort();
   }, [attempt]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    Promise.all([fetchProfile(), fetchMyApplications()])
+      .then(([profile, applications]) => {
+        if (cancelled) return;
+        setMe({
+          ready: profile.completeness.ready,
+          appliedIds: applications.flatMap((a) => (a.job ? [a.job.id] : [])),
+        });
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const jobs = load.status === "ready" ? load.jobs : null;
 
@@ -133,6 +157,23 @@ export default function JobBoard() {
         </h1>
         <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>
       </header>
+
+      {me && !me.ready && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-200 bg-orange-50 px-5 py-4">
+          <div>
+            <p className="text-sm font-semibold text-ink">Lengkapi profil Anda agar bisa melamar</p>
+            <p className="mt-0.5 text-sm text-slate-600">
+              Isi data diri dan pendidikan, lalu unggah CV. Cukup sekali, berlaku untuk semua lowongan.
+            </p>
+          </div>
+          <Link
+            href={`${USER_BASE}/profil`}
+            className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110"
+          >
+            Lengkapi profil
+          </Link>
+        </div>
+      )}
 
       {/* Pencarian, tipe, urutan */}
       <div className="shell-ui mt-6 flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -256,7 +297,7 @@ export default function JobBoard() {
               className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3"
             >
               {pageItems.map((job, i) => (
-                <JobCard key={job.id} job={job} index={i} />
+                <JobCard key={job.id} job={job} index={i} applied={me?.appliedIds.includes(job.id)} />
               ))}
             </div>
 

@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/format";
 import { USER_BASE } from "@/lib/routes";
 import { fetchJob, messageOf } from "./api";
 import ApplyPanel from "./ApplyPanel";
+import { JobDetailSkeleton } from "./DetailSkeletons";
 import { TONE_STYLE, TYPE_LABEL, deadlineInfo } from "./helpers";
 import TypeTag from "./TypeTag";
 import type { Job } from "./types";
@@ -55,20 +56,7 @@ export default function JobDetail({ id }: Readonly<{ id: string }>) {
     return () => controller.abort();
   }, [id]);
 
-  if (!state || state.id !== id) {
-    return (
-      <section role="status">
-        <span className="sr-only">Memuat lowongan…</span>
-        <div aria-hidden="true" className="animate-pulse">
-          <div className="h-4 w-32 rounded bg-slate-200" />
-          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
-            <div className="h-80 rounded-2xl bg-white" />
-            <div className="h-64 rounded-2xl bg-white" />
-          </div>
-        </div>
-      </section>
-    );
-  }
+  if (!state || state.id !== id) return <JobDetailSkeleton />;
 
   if (!state.job) {
     return (
@@ -122,6 +110,15 @@ export default function JobDetail({ id }: Readonly<{ id: string }>) {
             </p>
           )}
 
+          {job.is_open && (
+            <a
+              href="#lamar"
+              className="mt-5 inline-flex rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110 lg:hidden"
+            >
+              Lamar posisi ini
+            </a>
+          )}
+
           <hr className="my-6 border-slate-100" />
 
           <h2 className="font-display text-base font-bold text-ink">Tentang posisi ini</h2>
@@ -134,7 +131,7 @@ export default function JobDetail({ id }: Readonly<{ id: string }>) {
           )}
         </article>
 
-        <aside className="rounded-2xl border border-slate-200 bg-white p-6 lg:sticky lg:top-6">
+        <aside id="lamar" className="scroll-mt-6 rounded-2xl border border-slate-200 bg-white p-6 lg:sticky lg:top-6">
           <h2 className="font-display text-base font-bold text-ink">Ringkasan</h2>
 
           <dl className="mt-2 divide-y divide-slate-100 text-sm">
