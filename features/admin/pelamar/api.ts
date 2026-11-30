@@ -55,6 +55,7 @@ export function fetchApplicants(p: ListParams): Promise<ApplicantListResponse> {
   if (p.job) qs.set("job", p.job);
   if (p.type) qs.set("type", p.type);
   if (p.status) qs.set("status", p.status);
+  if (p.source) qs.set("source", p.source);
   if (p.from) qs.set("from", p.from);
   if (p.to) qs.set("to", p.to);
   return request<ApplicantListResponse>(`?${qs}`);
@@ -91,12 +92,22 @@ export async function updateApplicant(id: string, input: ApplicantInput): Promis
   return res.data;
 }
 
-export async function setApplicantStatus(id: number, status: ApplicantStatus): Promise<Applicant> {
+export async function setApplicantStatus(
+  id: number,
+  status: ApplicantStatus,
+  notes?: string,
+): Promise<Applicant> {
   const res = await request<{ data: Applicant }>(`/${id}/status`, {
     method: "PATCH",
-    body: JSON.stringify({ status }),
+    body: JSON.stringify(notes === undefined ? { status } : { status, notes }),
   });
   return res.data;
+}
+
+/** Tautan sementara (±5 menit) untuk membuka dokumen pelamar. */
+export async function getDocumentUrl(applicantId: number, documentId: number): Promise<string> {
+  const res = await request<{ data: { url: string } }>(`/${applicantId}/documents/${documentId}/link`);
+  return res.data.url;
 }
 
 export function deleteApplicant(id: number): Promise<void> {

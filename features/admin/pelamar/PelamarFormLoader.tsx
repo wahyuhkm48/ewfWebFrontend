@@ -2,6 +2,8 @@
 
 import "../lowongan/lowongan.css";
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ADMIN_BASE } from "@/lib/routes";
 import { fetchApplicant, fetchOptions } from "./api";
 import PelamarForm from "./PelamarForm";
 import type { Applicant, JobOption } from "./types";
@@ -36,6 +38,23 @@ export default function PelamarFormLoader({ id }: Readonly<{ id?: string }>) {
     return (
       <section className="shell-page">
         <div className="lw-error" style={{ margin: 0 }}>{state.error ?? "Data tidak ditemukan."}</div>
+      </section>
+    );
+  }
+
+  if (state.applicant?.source === "user") {
+    return (
+      <section className="shell-page">
+        <div className="lw-section">
+          <h2>Data pelamar tidak dapat diubah</h2>
+          <p className="pl-muted">
+            Pelamar ini mendaftar sendiri lewat akunnya, jadi data dirinya tidak diubah oleh admin.
+            Status dan catatan dikelola di halaman detail.
+          </p>
+          <Link href={`${ADMIN_BASE}/pelamar/${state.applicant.id}`} className="lw-btn">
+            Buka detail pelamar
+          </Link>
+        </div>
       </section>
     );
   }

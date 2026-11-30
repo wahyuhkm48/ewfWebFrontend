@@ -189,7 +189,7 @@ export default function LowonganList() {
                     {job.location && <div className="lw-loc">{job.location}</div>}
                   </td>
                   <td><span className={`lw-badge ${job.type}`}>{job.type === "kerja" ? "Kerja" : "Magang"}</span></td>
-                  <td>{job.quota} pelamar</td>
+                  <td>{job.applicants_count ?? 0} / {job.quota} pelamar</td>
                   <td>
                     <div>{formatDate(job.deadline)}</div>
                     {job.days_left < 0 ? (

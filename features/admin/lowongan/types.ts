@@ -1,11 +1,22 @@
 export type JobType = "kerja" | "magang";
 
+export type DocumentType = "cv" | "portofolio" | "ijazah" | "sertifikat";
+
+export const DOCUMENT_OPTIONS: { value: DocumentType; label: string }[] = [
+  { value: "cv", label: "CV" },
+  { value: "portofolio", label: "Portofolio" },
+  { value: "ijazah", label: "Ijazah / Transkrip" },
+  { value: "sertifikat", label: "Sertifikat" },
+];
+
 export type JobPosting = {
   id: number;
   title: string;
   type: JobType;
   location: string | null;
   description: string | null;
+  required_documents: DocumentType[];
+  applicants_count?: number; // hanya ada di daftar lowongan
   quota: number;
   deadline: string; // "2026-12-31"
   days_left: number; // negatif = sudah lewat
@@ -36,6 +47,7 @@ export type JobInput = {
   type: JobType;
   location: string;
   description: string;
+  required_documents: DocumentType[];
   quota: number;
   deadline: string;
   is_active: boolean;
