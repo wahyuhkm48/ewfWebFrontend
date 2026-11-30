@@ -1,13 +1,9 @@
+import type { DocumentType } from "@/features/shared/documents";
+
+export { DOCUMENT_OPTIONS } from "@/features/shared/documents";
+export type { DocumentType };
+
 export type JobType = "kerja" | "magang";
-
-export type DocumentType = "cv" | "portofolio" | "ijazah" | "sertifikat";
-
-export const DOCUMENT_OPTIONS: { value: DocumentType; label: string }[] = [
-  { value: "cv", label: "CV" },
-  { value: "portofolio", label: "Portofolio" },
-  { value: "ijazah", label: "Ijazah / Transkrip" },
-  { value: "sertifikat", label: "Sertifikat" },
-];
 
 export type JobPosting = {
   id: number;

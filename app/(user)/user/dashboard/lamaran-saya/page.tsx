@@ -1,5 +1,11 @@
-import SectionPlaceholder from "@/features/user/dashboard/components/SectionPlaceholder";
+import type { Metadata } from "next";
+import MyApplications from "@/features/user/lamaran/MyApplications";
+
+export const metadata: Metadata = {
+  title: "Lamaran Saya | Equityworld Futures",
+  robots: { index: false },
+};
 
 export default function Page() {
-  return <SectionPlaceholder title="Lamaran Saya" />;
+  return <MyApplications />;
 }
