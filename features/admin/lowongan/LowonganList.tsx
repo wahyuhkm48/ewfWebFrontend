@@ -22,7 +22,7 @@ const STATUS_OPTIONS: { value: ListParams["status"]; label: string }[] = [
   { value: "nonaktif", label: "Nonaktif" },
 ];
 
-type Result = { key: string; data?: JobListResponse; error?: string };
+type Result = { key: string; filterKey: string; data?: JobListResponse; error?: string };
 
 export default function LowonganList() {
   const [page, setPage] = useState(1);
@@ -36,9 +36,14 @@ export default function LowonganList() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
 
+  // filterKey hanya berubah saat pengguna memakai pencarian, filter, atau halaman
+  // (tidak berubah saat toggle status atau hapus, supaya tabel tidak berkedip)
+  const filterKey = JSON.stringify({ page, q, type, status });
   const key = JSON.stringify({ page, q, type, status, reload });
   const loading = result?.key !== key;
+  const filtering = (result !== null && result.filterKey !== filterKey) || qInput.trim() !== q;
   const data = result?.data;
+  const showSkeleton = (!data && !result?.error) || filtering;
 
   // Debounce pencarian
   useEffect(() => {
@@ -54,8 +59,8 @@ export default function LowonganList() {
     let cancelled = false;
 
     fetchJobs({ page, q, type, status })
-      .then((d) => !cancelled && setResult({ key, data: d }))
-      .catch((e: Error) => !cancelled && setResult({ key, error: e.message }));
+      .then((d) => !cancelled && setResult({ key, filterKey, data: d }))
+      .catch((e: Error) => !cancelled && setResult({ key, filterKey, error: e.message }));
 
     return () => {
       cancelled = true;
@@ -151,9 +156,11 @@ export default function LowonganList() {
           </div>
         </div>
 
-        {(result?.error || actionError) && <div className="lw-error">{result?.error || actionError}</div>}
+        {((!filtering && result?.error) || actionError) && (
+          <div className="lw-error">{(!filtering && result?.error) || actionError}</div>
+        )}
 
-        <div className="lw-scroll" data-loading={loading && !!data}>
+        <div className="lw-scroll" data-loading={loading && !!data && !filtering} aria-busy={showSkeleton || loading}>
           <table className="lw-table">
             <thead>
               <tr>
@@ -166,17 +173,16 @@ export default function LowonganList() {
               </tr>
             </thead>
             <tbody>
-              {!data &&
-                !result?.error &&
+              {showSkeleton &&
                 Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i}>
+                  <tr key={`skel-${i}`}>
                     {Array.from({ length: 6 }).map((__, c) => (
                       <td key={c}><div className="lw-skel" style={{ width: c === 0 ? "70%" : "50%" }} /></td>
                     ))}
                   </tr>
                 ))}
 
-              {rows.map((job, i) => (
+              {!showSkeleton && rows.map((job, i) => (
                 <tr key={job.id} style={{ "--i": i } as React.CSSProperties}>
                   <td>
                     <div className="lw-title">{job.title}</div>
@@ -226,10 +232,10 @@ export default function LowonganList() {
             </tbody>
           </table>
 
-          {data && rows.length === 0 && <div className="lw-empty">Belum ada lowongan yang cocok.</div>}
+          {data && !showSkeleton && rows.length === 0 && <div className="lw-empty">Belum ada lowongan yang cocok.</div>}
         </div>
 
-        {meta && meta.last_page > 1 && (
+        {meta && !filtering && meta.last_page > 1 && (
           <div className="lw-pager">
             <span>
               Halaman {meta.current_page} dari {meta.last_page} · {meta.total} lowongan
