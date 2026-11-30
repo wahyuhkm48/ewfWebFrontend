@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Save } from "lucide-react";
 import DatePicker from "@/components/ui/DatePicker";
 import { createJob, LowonganError, updateJob } from "./api";
-import type { JobInput, JobPosting, JobType } from "./types";
+import { DOCUMENT_OPTIONS, type DocumentType, type JobInput, type JobPosting, type JobType } from "./types";
 
 function localToday() {
   const t = new Date();
@@ -20,6 +20,7 @@ const EMPTY: JobInput = {
   type: "kerja",
   location: "",
   description: "",
+  required_documents: ["cv"],
   quota: 1,
   deadline: "",
   is_active: true,
@@ -31,6 +32,7 @@ function fromJob(job: JobPosting): JobInput {
     type: job.type,
     location: job.location ?? "",
     description: job.description ?? "",
+    required_documents: job.required_documents,
     quota: job.quota,
     deadline: job.deadline,
     is_active: job.is_active,
@@ -78,6 +80,14 @@ export default function LowonganForm({ job }: Readonly<{ job?: JobPosting }>) {
       setSaving(false);
     }
   }
+
+  const toggleDoc = (type: DocumentType) =>
+    set(
+      "required_documents",
+      form.required_documents.includes(type)
+        ? form.required_documents.filter((t) => t !== type)
+        : [...form.required_documents, type],
+    );
 
   const field = (name: keyof JobInput) => ({ "data-invalid": !!errors[name] });
 
@@ -198,6 +208,31 @@ export default function LowonganForm({ job }: Readonly<{ job?: JobPosting }>) {
                 {form.is_active ? "Aktif: tampil di website" : "Nonaktif: disembunyikan"}
               </button>
             </div>
+          </div>
+        </div>
+
+                <div className="lw-section" style={{ "--i": 2 } as React.CSSProperties}>
+          <h2>Dokumen Persyaratan</h2>
+          <div className="lw-field">
+            <label>Dokumen yang wajib diunggah pelamar</label>
+            <div className="lw-checks" role="group" aria-label="Dokumen wajib">
+              {DOCUMENT_OPTIONS.map(({ value, label }) => {
+                const locked = value === "cv";
+                return (
+                  <label key={value} className="lw-check" data-locked={locked}>
+                    <input
+                      type="checkbox"
+                      checked={form.required_documents.includes(value)}
+                      disabled={locked}
+                      onChange={() => toggleDoc(value)}
+                    />
+                    {label}
+                    {locked && <small>wajib</small>}
+                  </label>
+                );
+              })}
+            </div>
+            <small>CV selalu wajib. Pelamar baru bisa melamar bila dokumen yang dicentang sudah ada di profilnya.</small>
           </div>
         </div>
 

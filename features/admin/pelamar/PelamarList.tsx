@@ -4,11 +4,12 @@ import "../lowongan/lowongan.css";
 import "./pelamar.css";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Pencil, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
+import { Eye, Pencil, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import DatePicker from "@/components/ui/DatePicker";
 import Select from "@/components/ui/Select";
 import HistoryPagination from "@/features/landing/analisa/components/HistoryPagination";
 import { formatDate, formatNumber } from "@/lib/format";
+import { ADMIN_BASE } from "@/lib/routes";
 import { deleteApplicant, fetchApplicants, fetchOptions, setApplicantStatus } from "./api";
 import StatCards from "./StatCards";
 import {
@@ -31,6 +32,12 @@ const STATUS_FILTER: { value: ListParams["status"]; label: string }[] = [
   ...STATUS_OPTIONS,
 ];
 
+const SOURCE_FILTER: { value: ListParams["source"]; label: string }[] = [
+  { value: "", label: "Semua sumber" },
+  { value: "user", label: "Pendaftar" },
+  { value: "manual", label: "Manual" },
+];
+
 type Result = { key: string; data?: ApplicantListResponse; error?: string };
 
 const initials = (name: string) =>
@@ -48,6 +55,7 @@ export default function PelamarList() {
   const [job, setJob] = useState("");
   const [type, setType] = useState<ListParams["type"]>("");
   const [status, setStatus] = useState<ListParams["status"]>("");
+  const [source, setSource] = useState<ListParams["source"]>("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [reload, setReload] = useState(0);
@@ -57,11 +65,10 @@ export default function PelamarList() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
 
-  const key = JSON.stringify({ page, q, job, type, status, from, to, reload });
+  const key = JSON.stringify({ page, q, job, type, status, source, from, to, reload });
   const loading = result?.key !== key;
   const data = result?.data;
-  const hasFilter = !!(qInput || job || type || status || from || to);
-
+  const hasFilter = !!(qInput || job || type || status || source || from || to);
   const jobFilter = [
     { value: "", label: "Semua posisi" },
     ...jobs.map((j) => ({ value: String(j.id), label: j.title })),
@@ -87,7 +94,7 @@ export default function PelamarList() {
   useEffect(() => {
     let cancelled = false;
 
-    fetchApplicants({ page, q, job, type, status, from, to })
+    fetchApplicants({ page, q, job, type, status, source, from, to })
       .then((d) => !cancelled && setResult({ key, data: d }))
       .catch((e: Error) => !cancelled && setResult({ key, error: e.message }));
 
@@ -108,6 +115,7 @@ export default function PelamarList() {
     setJob("");
     setType("");
     setStatus("");
+    setSource("");
     setFrom("");
     setTo("");
     setPage(1);
@@ -193,6 +201,9 @@ export default function PelamarList() {
             <div className="lw-ui pl-w-sm">
               <Select ariaLabel="Filter status" value={status} options={STATUS_FILTER} onChange={filter(setStatus)} />
             </div>
+            <div className="lw-ui pl-w-sm">
+              <Select ariaLabel="Filter sumber" value={source} options={SOURCE_FILTER} onChange={filter(setSource)} />
+            </div>
           </div>
 
           <div className="pl-row">
@@ -255,7 +266,10 @@ export default function PelamarList() {
                     <div className="pl-who">
                       <span className="pl-avatar" aria-hidden="true">{initials(a.name)}</span>
                       <div>
-                        <div className="lw-title">{a.name}</div>
+                        <div className="lw-title">
+                          <Link href={`${ADMIN_BASE}/pelamar/${a.id}`} className="pl-name">{a.name}</Link>
+                          <span className={`pl-source ${a.source}`}>{a.source === "user" ? "Pendaftar" : "Manual"}</span>
+                        </div>
                         <div className="pl-contact">
                           {a.email}
                           {a.phone ? ` · ${a.phone}` : ""}
@@ -282,9 +296,14 @@ export default function PelamarList() {
                   </td>
                   <td className="lw-right">
                     <span className="lw-actions">
-                      <Link href={`/dashboard/pelamar/${a.id}/edit`} className="lw-icon-btn" aria-label={`Edit ${a.name}`}>
-                        <Pencil size={17} />
+                      <Link href={`${ADMIN_BASE}/pelamar/${a.id}`} className="lw-icon-btn" aria-label={`Lihat detail ${a.name}`}>
+                        <Eye size={17} />
                       </Link>
+                      {a.source === "manual" && (
+                        <Link href={`${ADMIN_BASE}/pelamar/${a.id}/edit`} className="lw-icon-btn" aria-label={`Edit ${a.name}`}>
+                          <Pencil size={17} />
+                        </Link>
+                      )}
                       <button
                         type="button"
                         className="lw-icon-btn del"

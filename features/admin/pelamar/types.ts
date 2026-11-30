@@ -1,4 +1,34 @@
-import type { JobType } from "../lowongan/types";
+import type { DocumentType, JobType } from "../lowongan/types";
+
+export type Experience = {
+  company: string;
+  position: string;
+  start: string;
+  end: string | null;
+  description: string | null;
+};
+
+export type ApplicantProfile = {
+  phone: string | null;
+  birth_date: string | null;
+  city: string | null;
+  address: string | null;
+  education_level: string | null;
+  institution: string | null;
+  major: string | null;
+  graduation_year: number | null;
+  linkedin_url: string | null;
+  about: string | null;
+  experiences: Experience[];
+};
+
+export type ApplicantDocument = {
+  id: number;
+  type: DocumentType;
+  name: string;
+  mime: string;
+  size: number;
+};
 
 export type ApplicantStatus = "baru" | "screening" | "interview" | "diterima" | "ditolak";
 
@@ -19,7 +49,11 @@ export type Applicant = {
   status: ApplicantStatus;
   applied_at: string; // "2026-11-28"
   notes: string | null;
+  source: "user" | "manual";
+  cover_letter: string | null;
   job: { id: number; title: string; type: JobType } | null;
+  profile?: ApplicantProfile | null; // hanya di halaman detail
+  documents?: ApplicantDocument[]; // hanya di halaman detail
 };
 
 export type ApplicantStats = {
@@ -64,6 +98,7 @@ export type ListParams = {
   job: string;
   type: "" | JobType;
   status: "" | ApplicantStatus;
+  source: "" | "user" | "manual";
   from: string;
   to: string;
 };
