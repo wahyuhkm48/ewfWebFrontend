@@ -4,7 +4,7 @@ import { useId, useState, type CSSProperties, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { ApiError } from "@/lib/api";
-import { homePathFor, login, register, saveSession } from "../api";
+import { landingFor, login, register } from "../api";
 import { AUTH_COPY, type AuthMode } from "../copy";
 
 type Props = {
@@ -89,8 +89,8 @@ export default function AuthForm({ mode, active, onSwitch, className = "" }: Pro
 
     try {
       const res = await (mode === "signup" ? register : login)({ email: value, password });
-      saveSession(res);
-      router.push(homePathFor(res.user.role)); // admin ke /dashboard, pengguna biasa ke /user/dashboard
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(landingFor(res.user.role, next)); // kembali ke halaman yang tadi diminta bila sesuai peran
     } catch (err) {
       setLoading(false);
       if (err instanceof ApiError) {

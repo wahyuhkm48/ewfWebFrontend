@@ -1,34 +1,27 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import type { AuthUser } from "@/features/auth/api";
+import { useEffect, useState } from "react";
+import { fetchMe } from "@/features/auth/api";
 
-const FALLBACK_USER_NAME = "Rina Kusuma";
-
-function getStoredUserName() {
-  try {
-    const rawUser = window.localStorage.getItem("ewf_user");
-    if (!rawUser) return FALLBACK_USER_NAME;
-
-    const user = JSON.parse(rawUser) as AuthUser;
-    return typeof user.name === "string" && user.name.trim()
-      ? user.name.trim()
-      : FALLBACK_USER_NAME;
-  } catch (error) {
-    console.error("Tidak dapat membaca informasi pengguna tersimpan.", error);
-    return FALLBACK_USER_NAME;
-  }
-}
-
-function subscribeToUserName(onStoreChange: () => void) {
-  window.addEventListener("storage", onStoreChange);
-  return () => window.removeEventListener("storage", onStoreChange);
-}
+const FALLBACK_USER_NAME = "Member";
 
 export function useUserName() {
-  return useSyncExternalStore(
-    subscribeToUserName,
-    getStoredUserName,
-    () => FALLBACK_USER_NAME,
-  );
+  const [name, setName] = useState(FALLBACK_USER_NAME);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchMe()
+      .then((user) => {
+        const trimmed = user.name.trim();
+        if (!cancelled && trimmed) setName(trimmed);
+      })
+      .catch(() => undefined); // gagal memuat: pakai nama bawaan
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return name;
 }

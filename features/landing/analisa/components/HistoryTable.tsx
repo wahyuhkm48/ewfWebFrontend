@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { formatDate, formatNumber, formatPercent } from "@/lib/format";
 import type { HistoryRow, PageMeta } from "../../../shared/market/types";
-import HistoryPagination from "./HistoryPagination";
+import HistoryPagination from "../../../shared/components/HistoryPagination";
 
 type Props = {
   rows: HistoryRow[];

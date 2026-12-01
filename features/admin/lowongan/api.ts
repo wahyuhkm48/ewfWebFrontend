@@ -1,7 +1,5 @@
-import { clearSession, getToken } from "@/features/auth/api";
+import { BACKEND_PROXY } from "@/lib/api";
 import type { JobInput, JobListResponse, JobPosting, ListParams } from "./types";
-
-const BASE = process.env.NEXT_PUBLIC_API_URL; // sudah termasuk /api/v1
 
 export class LowonganError extends Error {
   status: number;
@@ -15,16 +13,14 @@ export class LowonganError extends Error {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  if (!BASE) throw new LowonganError(0, "NEXT_PUBLIC_API_URL belum diatur.");
-
   let res: Response;
   try {
-    res = await fetch(`${BASE}/admin/job-postings${path}`, {
+    res = await fetch(`${BACKEND_PROXY}/admin/job-postings${path}`, {
       ...init,
+      cache: "no-store",
       headers: {
         Accept: "application/json",
         ...(init.body ? { "Content-Type": "application/json" } : {}),
-        Authorization: `Bearer ${getToken() ?? ""}`,
       },
     });
   } catch {
@@ -32,7 +28,6 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   if (res.status === 401) {
-    clearSession();
     window.location.replace("/masuk");
     throw new LowonganError(401, "Sesi berakhir. Silakan masuk kembali.");
   }

@@ -1,5 +1,4 @@
-import { clearSession, getToken } from "@/features/auth/api";
-import { apiUrl } from "@/lib/api";
+import { BACKEND_PROXY } from "@/lib/api";
 
 export class UserApiError extends Error {
   status: number;
@@ -18,14 +17,13 @@ export async function userRequest<T>(path: string, init: RequestInit = {}): Prom
 
   let res: Response;
   try {
-    res = await fetch(apiUrl(path), {
+    res = await fetch(`${BACKEND_PROXY}${path}`, {
       ...init,
       cache: "no-store",
       headers: {
         Accept: "application/json",
         // Untuk FormData, browser mengisi Content-Type (beserta boundary) sendiri
         ...(init.body && !isForm ? { "Content-Type": "application/json" } : {}),
-        Authorization: `Bearer ${getToken() ?? ""}`,
         ...init.headers,
       },
     });
@@ -34,7 +32,6 @@ export async function userRequest<T>(path: string, init: RequestInit = {}): Prom
   }
 
   if (res.status === 401) {
-    clearSession();
     window.location.replace("/masuk");
     throw new UserApiError(401, "Sesi berakhir. Silakan masuk kembali.");
   }
