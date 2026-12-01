@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -11,17 +12,22 @@ type Props = {
   label?: string;
 };
 
-const BAR_WIDTH = 20; // sama dengan kelas w-5 pada garis penanda
+const BAR_WIDTH = 20;
 
-export default function HistoryPagination({ current, last, onChange, label = "Halaman data historis" }: Props) {
-  // Halaman tujuan sementara: garis langsung bergeser saat diklik,
-  // tanpa menunggu data halaman baru selesai dimuat.
+export default function HistoryPagination({
+  current,
+  last,
+  onChange,
+  label = "Halaman data historis",
+}: Props) {
   const [prevCurrent, setPrevCurrent] = useState(current);
   const [target, setTarget] = useState<number | null>(null);
+
   if (prevCurrent !== current) {
     setPrevCurrent(current);
     setTarget(null);
   }
+
   const shown = target ?? current;
 
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -33,16 +39,19 @@ export default function HistoryPagination({ current, last, onChange, label = "Ha
   const place = useCallback((instant: boolean) => {
     const indicator = indicatorRef.current;
     const item = itemRefs.current[shownRef.current];
+
     if (!indicator || !item) return;
 
     if (instant) indicator.style.transition = "none";
+
     indicator.style.top = `${item.offsetTop + item.offsetHeight - 5}px`;
     indicator.style.transform = `translateX(${
       item.offsetLeft + (item.offsetWidth - BAR_WIDTH) / 2
     }px)`;
     indicator.style.opacity = "1";
+
     if (instant) {
-      void indicator.offsetWidth; // paksa reflow agar posisi langsung diterapkan
+      void indicator.offsetWidth;
       indicator.style.transition = "";
     }
   }, []);
@@ -56,22 +65,26 @@ export default function HistoryPagination({ current, last, onChange, label = "Ha
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
+
     const observer = new ResizeObserver(() => place(true));
     observer.observe(wrap);
+
     return () => observer.disconnect();
   }, [place]);
 
   const choose = (page: number) => {
     if (page < 1 || page > last || page === shown) return;
+
     setTarget(page);
     onChange(page);
   };
 
-  const arrow = "grid h-8 w-8 place-items-center rounded-full transition-colors";
+  const arrow =
+    "grid h-8 w-8 place-items-center rounded-full transition-colors";
 
   return (
     <nav
-      aria-label="Halaman data historis"
+      aria-label={label}
       className="inline-flex max-w-full items-center gap-1 rounded-full bg-white px-1.5 py-1 shadow-lg ring-1 ring-softgrey sm:gap-2"
     >
       <button
@@ -94,7 +107,11 @@ export default function HistoryPagination({ current, last, onChange, label = "Ha
         <ul className="flex items-center gap-1">
           {pageRange(shown, last).map((p, i) =>
             p === "gap" ? (
-              <li key={`gap-${i}`} aria-hidden="true" className="px-1 text-sm text-muted">
+              <li
+                key={`gap-${i}`}
+                aria-hidden="true"
+                className="px-1 text-sm text-muted"
+              >
                 …
               </li>
             ) : (

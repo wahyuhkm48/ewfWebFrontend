@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import {
   useEffect,
   useLayoutEffect,
@@ -310,7 +311,6 @@ const Masonry = ({
     onReorder
   };
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
 
   const itemsKey = items.map(keyOf).join('\u0000');
 
@@ -324,17 +324,19 @@ const Masonry = ({
     return list;
   }, [items, order]);
 
+  const layoutGap = settings.gap;
+
   const layout = useMemo(
-    () => (width && ready ? layoutOf(ordered, width, columns, columnWidth, settings.gap, measured) : null),
-    [ordered, width, ready, columns, columnWidth, settings.gap, measured]
+    () => (width && ready ? layoutOf(ordered, width, columns, columnWidth, layoutGap, measured) : null),
+    [ordered, width, ready, columns, columnWidth, layoutGap, measured]
   );
+
   const layoutRef = useRef(layout);
-  layoutRef.current = layout;
   const orderedRef = useRef(ordered);
-  orderedRef.current = ordered;
-  const params = { width, columns, columnWidth, gap: settings.gap, measured };
+
+  const params = { width, columns, columnWidth, gap: layoutGap, measured };
+
   const paramsRef = useRef(params);
-  paramsRef.current = params;
 
   useIsoLayoutEffect(() => {
     const root = rootRef.current;
@@ -346,29 +348,43 @@ const Masonry = ({
   }, []);
 
   const itemsRef = useRef(items);
-  itemsRef.current = items;
   const measuredRef = useRef(measured);
-  measuredRef.current = measured;
 
   useEffect(() => {
     const known = measuredRef.current;
-    const missing = itemsRef.current.filter(item => needsMeasure(item) && !known[keyOf(item)]);
+
+    const missing = itemsRef.current.filter(
+      item => needsMeasure(item) && !known[keyOf(item)]
+    );
+
     if (!missing.length) {
       setReady(true);
       return undefined;
     }
+
     let cancelled = false;
+
     const timer = setTimeout(() => {
-      if (!cancelled) setReady(true);
+      if (!cancelled) {
+        setReady(true);
+      }
     }, 2500);
+
     missing.forEach(item => {
-      const image = new Image();
+      const image = new window.Image();
+
       image.onload = () => {
         if (cancelled || !image.naturalWidth) return;
-        setMeasured(current => ({ ...current, [keyOf(item)]: image.naturalHeight / image.naturalWidth }));
+
+        setMeasured(current => ({
+          ...current,
+          [keyOf(item)]: image.naturalHeight / image.naturalWidth
+        }));
       };
+
       image.src = item.img;
     });
+
     return () => {
       cancelled = true;
       clearTimeout(timer);
@@ -377,7 +393,18 @@ const Masonry = ({
 
   useEffect(() => {
     if (ready) return;
-    if (items.every(item => !needsMeasure(item) || measured[keyOf(item)])) setReady(true);
+
+    const allMeasured = items.every(
+      item => !needsMeasure(item) || measured[keyOf(item)]
+    );
+
+    if (!allMeasured) return;
+
+    const raf = requestAnimationFrame(() => {
+      setReady(true);
+    });
+
+    return () => cancelAnimationFrame(raf);
   }, [measured, ready, items]);
 
   const reduced = () =>
@@ -401,7 +428,11 @@ const Masonry = ({
     const state = engine.current;
     state.raf = 0;
     const s = settingsRef.current;
-    const elapsed = clamp((now - state.last) / 1000, 0, 1 / 20);
+    const elapsed =
+      state.last === 0
+        ? 0
+        : clamp((now - state.last) / 1000, 0, 1 / 20);
+
     state.last = now;
     const omega = (Math.PI * 2) / s.duration;
     const zeta = clamp(1 - s.bounce, 0.1, 1);
@@ -450,7 +481,7 @@ const Masonry = ({
   const kick = () => {
     const state = engine.current;
     if (state.raf || typeof window === 'undefined') return;
-    state.last = performance.now();
+    state.last = 0;
     state.raf = requestAnimationFrame(frame);
   };
 
@@ -463,7 +494,7 @@ const Masonry = ({
     return bottom > top ? (top + bottom) / 2 : rect.height / 2;
   };
 
-  const flushReveals = () => {
+  const flushReveals = (now: number) => {
     engine.current.flush = 0;
     const s = settingsRef.current;
     const batch: { id: string; spring: Spring }[] = [];
@@ -474,7 +505,6 @@ const Masonry = ({
     pending.current.clear();
     if (!batch.length) return;
     batch.sort((a, b) => a.spring.ty - b.spring.ty || a.spring.tx - b.spring.tx);
-    const now = performance.now();
     const still = reduced() || s.animateFrom === 'none';
     const rootWidth = rootRef.current?.clientWidth ?? 0;
     const centerY = visibleCenter();
@@ -525,7 +555,16 @@ const Masonry = ({
   };
 
   const revealRef = useRef(requestReveal);
-  revealRef.current = requestReveal;
+
+  useIsoLayoutEffect(() => {
+    settingsRef.current = settings;
+    layoutRef.current = layout;
+    orderedRef.current = ordered;
+    paramsRef.current = params;
+    itemsRef.current = items;
+    measuredRef.current = measured;
+    revealRef.current = requestReveal;
+  });
 
   const markLoaded = (id: string) => {
     loaded.current.add(id);
@@ -922,12 +961,17 @@ const Masonry = ({
   }, [openId]);
 
   const openedRef = useRef<string | null>(null);
+
   useIsoLayoutEffect(() => {
     const box = boxRef.current;
+
     if (!openId || !box) {
       openedRef.current = null;
       return;
     }
+
+    lastShownRef.current = openId;
+  // Kode animasi berikutnya tetap seperti semula
     const image = box.querySelector<HTMLElement>('[data-box-image]');
     const backdrop = box.querySelector<HTMLElement>('[data-box-backdrop]');
     const fades = box.querySelectorAll('[data-box-fade]');
@@ -965,7 +1009,6 @@ const Masonry = ({
     }
   }, [openId]);
 
-  if (openId) lastShownRef.current = openId;
   const isOpen = Boolean(openId);
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -1021,13 +1064,12 @@ const Masonry = ({
         const content = (
           <span className={MEDIA} data-media="">
             <span className={PARALLAX} data-parallax="">
-              <img
+              <Image
                 className={IMAGE}
                 src={item.img}
                 alt={item.alt ?? item.title ?? ''}
                 draggable={false}
                 decoding="async"
-                data-loaded={loaded.current.has(id) ? '' : undefined}
                 ref={image => {
                   if (image?.complete && image.naturalWidth && !loaded.current.has(id)) markLoaded(id);
                 }}
@@ -1092,7 +1134,7 @@ const Masonry = ({
           aria-hidden="true"
         >
           <div className={MEDIA}>
-            <img className={IMAGE} src={ghost.item.img} alt="" data-loaded="" draggable={false} />
+            <Image className={IMAGE} src={ghost.item.img} alt="" data-loaded="" draggable={false} />
           </div>
         </div>
       ))}
@@ -1107,7 +1149,7 @@ const Masonry = ({
             aria-label={openItem.title || openItem.alt || 'Image'}
           >
             <div className={BOX_BACKDROP} data-box-backdrop="" onClick={closeBox} />
-            <img
+            <Image
               className={BOX_IMAGE}
               data-box-image=""
               src={openItem.img}

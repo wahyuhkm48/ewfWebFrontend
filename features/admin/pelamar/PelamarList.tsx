@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Eye, Pencil, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import DatePicker from "@/components/ui/DatePicker";
 import Select from "@/components/ui/Select";
-import HistoryPagination from "@/features/landing/analisa/components/HistoryPagination";
+import HistoryPagination from "@/features/shared/components/HistoryPagination";
 import { formatDate, formatNumber } from "@/lib/format";
 import { ADMIN_BASE } from "@/lib/routes";
 import { deleteApplicant, fetchApplicants, fetchOptions, setApplicantStatus } from "./api";

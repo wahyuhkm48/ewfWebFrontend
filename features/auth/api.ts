@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { BACKEND_PROXY, SESSION_API, request } from "@/lib/api";
 import { ADMIN_BASE, USER_BASE } from "@/lib/routes";
 
 export type AuthUser = {
@@ -8,64 +8,50 @@ export type AuthUser = {
   role: "admin" | "user";
 };
 
-export type AuthResponse = { token: string; user: AuthUser };
+/** Token tidak lagi dikirim ke browser; hanya data pengguna. */
+export type AuthResponse = { user: AuthUser };
 type Credentials = { email: string; password: string };
 
-const post = (path: string, body: Credentials) =>
-  api<AuthResponse>(path, {
+const post = async (path: string, body: Credentials) => {
+  const res = await request<AuthResponse>(`${SESSION_API}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
 
-export const register = (c: Credentials) => post("/auth/register", c);
-export const login = (c: Credentials) => post("/auth/login", c);
+  clearSession(); // buang sisa sesi versi lama
+  return res;
+};
 
-const TOKEN_KEY = "ewf_token";
-const USER_KEY = "ewf_user";
+export const register = (c: Credentials) => post("/register", c);
+export const login = (c: Credentials) => post("/login", c);
 
-/** Simpan sesi di browser. */
-export function saveSession(res: AuthResponse) {
-  try {
-    localStorage.setItem(TOKEN_KEY, res.token);
-    localStorage.setItem(USER_KEY, JSON.stringify(res.user));
-  } catch {
-    // Penyimpanan diblokir (mode privat); sesi hanya berlaku sampai halaman ditutup
-  }
-}
-
-export function getToken() {
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
+/** Menghapus sisa sesi versi lama (token dan data pengguna di localStorage). */
 export function clearSession() {
   try {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem("ewf_token");
+    localStorage.removeItem("ewf_user");
   } catch {
     // Penyimpanan diblokir; tidak ada yang perlu dihapus
   }
 }
 
 /** Halaman tujuan setelah masuk, sesuai peran. */
-export const homePathFor = (role: AuthUser["role"]) =>
-  role === "admin" ? ADMIN_BASE : USER_BASE;
+export const homePathFor = (role: AuthUser["role"]) => (role === "admin" ? ADMIN_BASE : USER_BASE);
 
-/** Seperti api(), tetapi menyertakan token pengguna yang sedang masuk. */
+/** Halaman yang tadi diminta (?next=) bila masih di area yang sesuai peran, jika tidak ke beranda perannya. */
+export function landingFor(role: AuthUser["role"], next?: string | null) {
+  const home = homePathFor(role);
+
+  const safe =
+    !!next && next.startsWith("/") && !next.startsWith("//") && (next === home || next.startsWith(`${home}/`));
+
+  return safe ? next : home;
+}
+
+/** Memanggil API Laravel lewat Next.js. Token ada di cookie httpOnly dan ditambahkan di server. */
 export function authApi<T>(path: string, init: RequestInit = {}) {
-  const token = getToken();
-
-  return api<T>(path, {
-    ...init,
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init.headers,
-    },
-  });
+  return request<T>(`${BACKEND_PROXY}${path}`, init);
 }
 
 /** Data pengguna terbaru dari server (sumber kebenaran untuk peran). */
@@ -74,12 +60,12 @@ export async function fetchMe() {
   return user;
 }
 
-/** Cabut token di server (jika masih valid), lalu hapus sesi di browser. */
+/** Cabut token di server dan hapus cookie sesi. */
 export async function logout() {
   try {
-    if (getToken()) await authApi("/auth/logout", { method: "POST" });
+    await request(`${SESSION_API}/logout`, { method: "POST" });
   } catch {
-    // Token mungkin sudah kedaluwarsa atau server tidak terjangkau: sesi lokal tetap dihapus
+    // Server tidak terjangkau: token tetap kedaluwarsa sendiri
   }
 
   clearSession();

@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { ApiError } from "@/lib/api";
-import { clearSession, fetchMe, getToken, homePathFor, type AuthUser } from "@/features/auth/api";
+import { fetchMe, homePathFor, type AuthUser } from "@/features/auth/api";
 
 type Status = "checking" | "ok" | "error";
 
@@ -28,11 +28,6 @@ export default function AuthGuard({ role, children }: Readonly<Props>) {
     let cancelled = false;
 
     const check = async () => {
-      if (!getToken()) {
-        router.replace("/masuk");
-        return;
-      }
-
       try {
         const user = await fetchMe();
         if (cancelled) return;
@@ -46,9 +41,8 @@ export default function AuthGuard({ role, children }: Readonly<Props>) {
       } catch (err) {
         if (cancelled) return;
 
-        // Token ditolak atau sudah kedaluwarsa
+        // Token ditolak atau sudah kedaluwarsa (cookie sudah dihapus oleh perantara)
         if (err instanceof ApiError && err.status === 401) {
-          clearSession();
           router.replace("/masuk");
           return;
         }

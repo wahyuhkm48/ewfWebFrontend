@@ -24,11 +24,17 @@ export function apiUrl(path: string) {
   return `${API_URL}${path}`;
 }
 
-export async function api<T>(
-  path: string,
-  init: RequestInit = {}
-): Promise<T> {
-  const res = await fetch(apiUrl(path), {
+/** Alamat endpoint milik Next.js sendiri (satu origin, jadi tanpa CORS). */
+export const SESSION_API = "/api/session";
+export const BACKEND_PROXY = "/api/backend";
+
+export function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  return request<T>(apiUrl(path), init);
+}
+
+/** Seperti api(), tetapi menerima URL lengkap atau relatif. */
+export async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(url, {
     ...init,
     headers: {
       Accept: "application/json",
