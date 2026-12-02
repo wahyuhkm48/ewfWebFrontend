@@ -232,10 +232,10 @@ export default function PelamarList() {
               <tr>
                 <th>Pelamar</th>
                 <th>Posisi dilamar</th>
-                <th>Tipe</th>
-                <th>Tanggal melamar</th>
-                <th>Status</th>
-                <th className="lw-right">Aksi</th>
+                <th className="lw-center">Tipe</th>
+                <th className="lw-center">Tanggal melamar</th>
+                <th className="lw-center">Status</th>
+                <th className="lw-center">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -245,7 +245,7 @@ export default function PelamarList() {
                   <tr key={i}>
                     {SKELETON_WIDTHS.map((w, c) => (
                       <td key={c}>
-                        <div className="lw-skel" style={{ width: w, marginLeft: c === 5 ? "auto" : undefined }} />
+                        <div className="lw-skel" style={{ width: w, margin: c >= 2 ? "0 auto" : undefined }} />
                       </td>
                     ))}
                   </tr>
@@ -272,18 +272,18 @@ export default function PelamarList() {
                     <td>
                       <div className="pl-job" title={a.job?.title}>{a.job?.title ?? "–"}</div>
                     </td>
-                    <td>
+                    <td className="lw-center">
                       {a.job && (
                         <span className={`lw-badge ${a.job.type}`}>{a.job.type === "kerja" ? "Kerja" : "Magang"}</span>
                       )}
                     </td>
-                    <td className="pl-date">{formatDate(a.applied_at)}</td>
-                    <td>
+                    <td className="pl-date lw-center">{formatDate(a.applied_at)}</td>
+                    <td className="lw-center">
                       <Link href={detail} className="pl-badge" data-s={a.status} title="Buka detail untuk mengubah status">
                         {STATUS_LABEL[a.status]}
                       </Link>
                     </td>
-                    <td className="lw-right">
+                    <td className="lw-center">
                       <span className="lw-actions">
                         <Link href={detail} className="lw-icon-btn" aria-label={`Lihat detail ${a.name}`} title="Lihat detail">
                           <Eye size={17} />

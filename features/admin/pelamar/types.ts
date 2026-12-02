@@ -40,6 +40,32 @@ export const STATUS_OPTIONS: { value: ApplicantStatus; label: string }[] = [
   { value: "ditolak", label: "Ditolak" },
 ];
 
+/** Status yang boleh dituju admin. Harus sama dengan aturan di backend (ApplicantStatus::next). */
+const NEXT: Record<ApplicantStatus, ApplicantStatus[]> = {
+  baru: ["screening", "ditolak"],
+  screening: ["diterima", "ditolak"],
+  interview: ["diterima", "ditolak"],
+  diterima: ["ditolak"],
+  ditolak: ["diterima"],
+};
+
+/** Pilihan dropdown: status sekarang ditambah status yang boleh dituju. */
+export function statusChoices(current: ApplicantStatus) {
+  return STATUS_OPTIONS.filter((o) => o.value === current || NEXT[current].includes(o.value));
+}
+
+/** Status awal untuk pelamar manual yang baru dicatat. */
+export const INITIAL_STATUS_OPTIONS = STATUS_OPTIONS.filter((o) => o.value === "baru" || o.value === "screening");
+
+/** Penjelasan singkat di bawah dropdown status. */
+export const STATUS_HINT: Record<ApplicantStatus, string> = {
+  baru: "Tinjau berkas pelamar, lalu pindahkan ke Screening atau tolak.",
+  screening: "Status Interview terisi otomatis saat jadwal interview dibuat.",
+  interview: "Setelah interview, putuskan: Diterima atau Ditolak.",
+  diterima: "Keputusan akhir. Masih bisa dikoreksi menjadi Ditolak.",
+  ditolak: "Keputusan akhir. Masih bisa dikoreksi menjadi Diterima.",
+};
+
 export type Applicant = {
   id: number;
   job_posting_id: number;

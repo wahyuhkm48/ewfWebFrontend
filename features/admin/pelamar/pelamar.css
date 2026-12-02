@@ -124,3 +124,6 @@
 /* aksi: tiga slot tetap supaya ikon sejajar di semua baris */
 .pl-table .lw-actions { display: inline-grid; grid-template-columns: repeat(3, 36px); gap: 4px; }
 .pl-slot { width: 36px; height: 36px; }
+
+/* kolom rata tengah: header dan isi sejajar */
+.lw-table th.lw-center, .lw-table td.lw-center { text-align: center; }

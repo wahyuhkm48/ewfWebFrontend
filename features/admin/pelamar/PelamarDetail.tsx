@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/format";
 import { ADMIN_BASE } from "@/lib/routes";
 import { DOCUMENT_OPTIONS } from "../lowongan/types";
 import { fetchApplicant, getDocumentUrl, setApplicantStatus } from "./api";
-import { STATUS_OPTIONS, type Applicant, type ApplicantStatus } from "./types";
+import { STATUS_HINT, statusChoices, type Applicant, type ApplicantStatus } from "./types";
 
 const DOC_LABEL = Object.fromEntries(DOCUMENT_OPTIONS.map((o) => [o.value, o.label]));
 
@@ -242,13 +242,16 @@ function Detail({ initial }: Readonly<{ initial: Applicant }>) {
             <div className="lw-field">
               <label>Status</label>
               <div className="lw-ui pl-status pl-status-wide" data-s={status}>
-                <Select ariaLabel="Status pelamar" value={status} options={STATUS_OPTIONS} onChange={setStatus} />
+                <Select ariaLabel="Status pelamar" value={status} options={statusChoices(a.status)} onChange={setStatus} />
               </div>
+              <p className="pl-muted" style={{ margin: "8px 0 0" }}>{STATUS_HINT[a.status]}</p>
+
               {(a.status === "screening" || a.status === "interview") && (
                 <Link href={`${ADMIN_BASE}/jadwal-interview`} className="pl-link" style={{ marginTop: 10 }}>
-                  Atur jadwal interview
+                  {a.status === "screening" ? "Atur jadwal interview" : "Lihat jadwal interview"}
                 </Link>
               )}
+
               {a.source === "user" && (status === "diterima" || status === "ditolak") && (
                 <p className="pl-muted" style={{ margin: "8px 0 0" }}>
                   Keputusan ini akan terlihat oleh pelamar di halaman Lamaran Saya.
