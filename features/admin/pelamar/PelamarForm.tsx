@@ -10,7 +10,13 @@ import DatePicker from "@/components/ui/DatePicker";
 import Select from "@/components/ui/Select";
 import { LowonganError } from "../lowongan/api";
 import { createApplicant, updateApplicant } from "./api";
-import { STATUS_OPTIONS, type Applicant, type ApplicantInput, type JobOption } from "./types";
+import {
+  INITIAL_STATUS_OPTIONS,
+  statusChoices,
+  type Applicant,
+  type ApplicantInput,
+  type JobOption,
+} from "./types";
 
 function localToday() {
   const t = new Date();
@@ -184,7 +190,7 @@ export default function PelamarForm({ jobs, applicant }: Readonly<Props>) {
                   id="status"
                   ariaLabel="Status pelamar"
                   value={form.status}
-                  options={STATUS_OPTIONS}
+                  options={applicant ? statusChoices(applicant.status) : INITIAL_STATUS_OPTIONS}
                   onChange={(v) => set("status", v)}
                 />
               </div>
