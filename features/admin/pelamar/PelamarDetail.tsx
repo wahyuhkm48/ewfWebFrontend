@@ -244,6 +244,11 @@ function Detail({ initial }: Readonly<{ initial: Applicant }>) {
               <div className="lw-ui pl-status pl-status-wide" data-s={status}>
                 <Select ariaLabel="Status pelamar" value={status} options={STATUS_OPTIONS} onChange={setStatus} />
               </div>
+              {(a.status === "screening" || a.status === "interview") && (
+                <Link href={`${ADMIN_BASE}/jadwal-interview`} className="pl-link" style={{ marginTop: 10 }}>
+                  Atur jadwal interview
+                </Link>
+              )}
               {a.source === "user" && (status === "diterima" || status === "ditolak") && (
                 <p className="pl-muted" style={{ margin: "8px 0 0" }}>
                   Keputusan ini akan terlihat oleh pelamar di halaman Lamaran Saya.

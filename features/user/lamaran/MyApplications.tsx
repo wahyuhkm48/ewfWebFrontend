@@ -157,14 +157,21 @@ export default function MyApplications() {
 
                   <p className="mt-4 text-sm leading-6 text-slate-600">{s.note}</p>
 
-                  {a.job && (
-                    <Link
-                      href={`${USER_BASE}/lowongan/${a.job.id}`}
-                      className="mt-3 inline-block text-sm font-semibold text-brand hover:underline"
-                    >
-                      Lihat lowongan
-                    </Link>
-                  )}
+                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                    {a.status === "interview" && (
+                      <Link href={`${USER_BASE}/jadwal`} className="text-sm font-semibold text-brand hover:underline">
+                        Lihat jadwal interview
+                      </Link>
+                    )}
+                    {a.job && (
+                      <Link
+                        href={`${USER_BASE}/lowongan/${a.job.id}`}
+                        className="text-sm font-semibold text-brand hover:underline"
+                      >
+                        Lihat lowongan
+                      </Link>
+                    )}
+                  </div>
                 </li>
               );
             })}
