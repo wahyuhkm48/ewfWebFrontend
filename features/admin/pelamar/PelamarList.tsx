@@ -231,7 +231,7 @@ export default function PelamarList() {
             <thead>
               <tr>
                 <th>Pelamar</th>
-                <th>Posisi dilamar</th>
+                <th className="lw-center">Posisi dilamar</th>
                 <th className="lw-center">Tipe</th>
                 <th className="lw-center">Tanggal melamar</th>
                 <th className="lw-center">Status</th>
