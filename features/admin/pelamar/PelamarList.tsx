@@ -10,7 +10,7 @@ import Select from "@/components/ui/Select";
 import HistoryPagination from "@/features/shared/components/HistoryPagination";
 import { formatDate, formatNumber } from "@/lib/format";
 import { ADMIN_BASE } from "@/lib/routes";
-import { deleteApplicant, fetchApplicants, fetchOptions, setApplicantStatus } from "./api";
+import { deleteApplicant, fetchApplicants, fetchOptions } from "./api";
 import StatCards from "./StatCards";
 import {
   STATUS_OPTIONS,
@@ -26,6 +26,13 @@ const TYPE_OPTIONS: { value: ListParams["type"]; label: string }[] = [
   { value: "kerja", label: "Kerja" },
   { value: "magang", label: "Magang" },
 ];
+
+const STATUS_LABEL = Object.fromEntries(
+  STATUS_OPTIONS.map((o) => [o.value, o.label]),
+) as Record<ApplicantStatus, string>;
+
+// Lebar kerangka tiap kolom saat memuat, mengikuti lebar kolom tabel
+const SKELETON_WIDTHS = ["70%", "75%", "64px", "88px", "96px", "110px"];
 
 const STATUS_FILTER: { value: ListParams["status"]; label: string }[] = [
   { value: "", label: "Semua status" },
@@ -121,32 +128,6 @@ export default function PelamarList() {
     setPage(1);
   }
 
-  async function changeStatus(row: Applicant, next: ApplicantStatus) {
-    if (row.status === next) return;
-    setActionError("");
-
-    // Optimistic update
-    setResult((prev) =>
-      prev?.data
-        ? {
-            ...prev,
-            data: {
-              ...prev.data,
-              data: prev.data.data.map((a) => (a.id === row.id ? { ...a, status: next } : a)),
-            },
-          }
-        : prev,
-    );
-
-    try {
-      await setApplicantStatus(row.id, next);
-    } catch (e) {
-      setActionError((e as Error).message);
-    } finally {
-      setReload((n) => n + 1); // segarkan statistik / kembalikan ke data server
-    }
-  }
-
   async function confirmDelete() {
     if (!toDelete) return;
     setBusy(true);
@@ -237,8 +218,16 @@ export default function PelamarList() {
 
         {(result?.error || actionError) && <div className="lw-error">{result?.error || actionError}</div>}
 
-        <div className="lw-scroll pl-menu" data-loading={loading && !!data}>
-          <table className="lw-table">
+        <div className="lw-scroll" data-loading={loading && !!data}>
+                    <table className="lw-table pl-table">
+            <colgroup>
+              <col />
+              <col className="c-job" />
+              <col className="c-type" />
+              <col className="c-date" />
+              <col className="c-status" />
+              <col className="c-act" />
+            </colgroup>
             <thead>
               <tr>
                 <th>Pelamar</th>
@@ -254,68 +243,72 @@ export default function PelamarList() {
                 !result?.error &&
                 Array.from({ length: 6 }).map((_, i) => (
                   <tr key={i}>
-                    {Array.from({ length: 6 }).map((__, c) => (
-                      <td key={c}><div className="lw-skel" style={{ width: c === 0 ? "75%" : "50%" }} /></td>
+                    {SKELETON_WIDTHS.map((w, c) => (
+                      <td key={c}>
+                        <div className="lw-skel" style={{ width: w, marginLeft: c === 5 ? "auto" : undefined }} />
+                      </td>
                     ))}
                   </tr>
                 ))}
 
-              {rows.map((a, i) => (
-                <tr key={a.id} style={{ "--i": i } as React.CSSProperties}>
-                  <td>
-                    <div className="pl-who">
-                      <span className="pl-avatar" aria-hidden="true">{initials(a.name)}</span>
-                      <div>
-                        <div className="lw-title">
-                          <Link href={`${ADMIN_BASE}/pelamar/${a.id}`} className="pl-name">{a.name}</Link>
-                          <span className={`pl-source ${a.source}`}>{a.source === "user" ? "Pendaftar" : "Manual"}</span>
-                        </div>
-                        <div className="pl-contact">
-                          {a.email}
-                          {a.phone ? ` · ${a.phone}` : ""}
+              {rows.map((a, i) => {
+                const detail = `${ADMIN_BASE}/pelamar/${a.id}`;
+                const contact = `${a.email}${a.phone ? ` · ${a.phone}` : ""}`;
+
+                return (
+                  <tr key={a.id} style={{ "--i": i } as React.CSSProperties}>
+                    <td>
+                      <div className="pl-who">
+                        <span className="pl-avatar" aria-hidden="true">{initials(a.name)}</span>
+                        <div>
+                          <div className="lw-title">
+                            <Link href={detail} className="pl-name" title={a.name}>{a.name}</Link>
+                            <span className={`pl-source ${a.source}`}>{a.source === "user" ? "Pendaftar" : "Manual"}</span>
+                          </div>
+                          <div className="pl-contact" title={contact}>{contact}</div>
                         </div>
                       </div>
-                    </div>
-                  </td>
-                  <td>{a.job?.title ?? "–"}</td>
-                  <td>
-                    {a.job && (
-                      <span className={`lw-badge ${a.job.type}`}>{a.job.type === "kerja" ? "Kerja" : "Magang"}</span>
-                    )}
-                  </td>
-                  <td>{formatDate(a.applied_at)}</td>
-                  <td>
-                    <div className="lw-ui pl-status" data-s={a.status}>
-                      <Select
-                        ariaLabel={`Status ${a.name}`}
-                        value={a.status}
-                        options={STATUS_OPTIONS}
-                        onChange={(v) => changeStatus(a, v)}
-                      />
-                    </div>
-                  </td>
-                  <td className="lw-right">
-                    <span className="lw-actions">
-                      <Link href={`${ADMIN_BASE}/pelamar/${a.id}`} className="lw-icon-btn" aria-label={`Lihat detail ${a.name}`}>
-                        <Eye size={17} />
-                      </Link>
-                      {a.source === "manual" && (
-                        <Link href={`${ADMIN_BASE}/pelamar/${a.id}/edit`} className="lw-icon-btn" aria-label={`Edit ${a.name}`}>
-                          <Pencil size={17} />
-                        </Link>
+                    </td>
+                    <td>
+                      <div className="pl-job" title={a.job?.title}>{a.job?.title ?? "–"}</div>
+                    </td>
+                    <td>
+                      {a.job && (
+                        <span className={`lw-badge ${a.job.type}`}>{a.job.type === "kerja" ? "Kerja" : "Magang"}</span>
                       )}
-                      <button
-                        type="button"
-                        className="lw-icon-btn del"
-                        aria-label={`Hapus ${a.name}`}
-                        onClick={() => setToDelete(a)}
-                      >
-                        <Trash2 size={17} />
-                      </button>
-                    </span>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="pl-date">{formatDate(a.applied_at)}</td>
+                    <td>
+                      <Link href={detail} className="pl-badge" data-s={a.status} title="Buka detail untuk mengubah status">
+                        {STATUS_LABEL[a.status]}
+                      </Link>
+                    </td>
+                    <td className="lw-right">
+                      <span className="lw-actions">
+                        <Link href={detail} className="lw-icon-btn" aria-label={`Lihat detail ${a.name}`} title="Lihat detail">
+                          <Eye size={17} />
+                        </Link>
+                        {a.source === "manual" ? (
+                          <Link href={`${detail}/edit`} className="lw-icon-btn" aria-label={`Edit ${a.name}`} title="Edit data">
+                            <Pencil size={17} />
+                          </Link>
+                        ) : (
+                          <span className="pl-slot" aria-hidden="true" />
+                        )}
+                        <button
+                          type="button"
+                          className="lw-icon-btn del"
+                          aria-label={`Hapus ${a.name}`}
+                          title="Hapus"
+                          onClick={() => setToDelete(a)}
+                        >
+                          <Trash2 size={17} />
+                        </button>
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
 

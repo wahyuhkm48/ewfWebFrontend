@@ -135,6 +135,7 @@
 .lw-title { font-weight: 600; }
 .lw-loc { margin-top: 2px; color: var(--s-muted); font-size: 12px; }
 .lw-right { text-align: right; }
+.lw-table th.lw-right { text-align: right; }
 
 .lw-badge { display: inline-flex; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; }
 .lw-badge.kerja { background: var(--s-brand-soft); color: var(--s-brand); }
