@@ -32,26 +32,20 @@
   flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
   background: var(--s-brand-soft); color: var(--s-brand); font-size: 13px; font-weight: 700;
 }
-.pl-contact { margin-top: 2px; color: var(--s-muted); font-size: 12px; overflow-wrap: anywhere; }
+.pl-contact { margin-top: 2px; color: var(--s-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* dropdown status berwarna (memakai komponen Select landing) */
 .pl-status { width: 156px; }
-.pl-status[data-s="baru"] { --s: 100, 116, 139; }
-.pl-status[data-s="screening"] { --s: 59, 130, 246; }
-.pl-status[data-s="interview"] { --s: 236, 112, 19; }
-.pl-status[data-s="diterima"] { --s: 22, 163, 74; }
-.pl-status[data-s="ditolak"] { --s: 220, 38, 38; }
+.pl-status[data-s="baru"], .pl-badge[data-s="baru"] { --s: 100, 116, 139; }
+.pl-status[data-s="screening"], .pl-badge[data-s="screening"] { --s: 59, 130, 246; }
+.pl-status[data-s="interview"], .pl-badge[data-s="interview"] { --s: 236, 112, 19; }
+.pl-status[data-s="diterima"], .pl-badge[data-s="diterima"] { --s: 22, 163, 74; }
+.pl-status[data-s="ditolak"], .pl-badge[data-s="ditolak"] { --s: 220, 38, 38; }
 .lw-ui.pl-status button[role="combobox"] {
   background: rgba(var(--s), 0.12);
   border-color: rgba(var(--s), 0.32);
   color: rgb(var(--s));
   font-weight: 600;
-}
-
-/* Tabel: biarkan popover dropdown keluar dari tabel di layar lebar */
-.lw-scroll.pl-menu { overflow: visible; }
-@media (max-width: 1280px) {
-  .lw-scroll.pl-menu { overflow-x: auto; padding-bottom: 190px; margin-bottom: -190px; }
 }
 
 /* footer: info jumlah + pagination landing */
@@ -96,3 +90,37 @@
 .pl-doc-info { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 13px; }
 .pl-doc-info strong { color: var(--s-ink); }
 .pl-doc-info span { color: var(--s-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===== Tabel pelamar: kolom tetap supaya header dan baris selalu sejajar ===== */
+.pl-table { table-layout: fixed; min-width: 1080px; }
+.pl-table .c-job { width: 22%; }
+.pl-table .c-type { width: 104px; }
+.pl-table .c-date { width: 144px; }
+.pl-table .c-status { width: 160px; }
+.pl-table .c-act { width: 160px; }
+
+.pl-table th { white-space: nowrap; background: var(--s-canvas); border-bottom: 1px solid var(--s-line); }
+.pl-table td.pl-date { white-space: nowrap; }
+
+/* nama + lencana sumber dalam satu baris, nama dipotong dengan "…" bila panjang */
+.pl-who > div { flex: 1; min-width: 0; }
+.pl-who .lw-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pl-who .pl-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-who .pl-source { flex: none; margin-left: 0; }
+
+/* posisi dilamar: maksimal dua baris */
+.pl-job { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+
+/* lencana status (hanya tampilan, ubah status lewat halaman detail) */
+.pl-badge {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px;
+  font-size: 12px; font-weight: 600; white-space: nowrap; text-decoration: none;
+  background: rgba(var(--s), 0.12); color: rgb(var(--s)); box-shadow: inset 0 0 0 1px rgba(var(--s), 0.28);
+  transition: background-color 0.2s var(--s-ease);
+}
+.pl-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pl-badge:hover { background: rgba(var(--s), 0.2); }
+
+/* aksi: tiga slot tetap supaya ikon sejajar di semua baris */
+.pl-table .lw-actions { display: inline-grid; grid-template-columns: repeat(3, 36px); gap: 4px; }
+.pl-slot { width: 36px; height: 36px; }

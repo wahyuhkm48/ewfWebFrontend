@@ -244,6 +244,11 @@ function Detail({ initial }: Readonly<{ initial: Applicant }>) {
               <div className="lw-ui pl-status pl-status-wide" data-s={status}>
                 <Select ariaLabel="Status pelamar" value={status} options={STATUS_OPTIONS} onChange={setStatus} />
               </div>
+              {a.source === "user" && (status === "diterima" || status === "ditolak") && (
+                <p className="pl-muted" style={{ margin: "8px 0 0" }}>
+                  Keputusan ini akan terlihat oleh pelamar di halaman Lamaran Saya.
+                </p>
+              )}
             </div>
             <div className="lw-field" style={{ marginTop: 16 }}>
               <label htmlFor="notes">Catatan internal</label>
