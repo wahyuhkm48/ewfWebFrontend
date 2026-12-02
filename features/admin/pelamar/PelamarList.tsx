@@ -270,7 +270,7 @@ export default function PelamarList() {
                       </div>
                     </td>
                     <td>
-                      <div className="pl-job" title={a.job?.title}>{a.job?.title ?? "–"}</div>
+                      <div className="pl-job lw-center" title={a.job?.title}>{a.job?.title ?? "–"}</div>
                     </td>
                     <td className="lw-center">
                       {a.job && (
