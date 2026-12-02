@@ -1,10 +1,11 @@
-import PagePlaceholder from "@/features/admin/layout/PagePlaceholder";
+import type { Metadata } from "next";
+import JadwalBoard from "@/features/admin/jadwal/JadwalBoard";
+
+export const metadata: Metadata = {
+  title: "Jadwal Interview | Admin",
+  robots: { index: false },
+};
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Jadwal Interview"
-      description="Atur dan pantau jadwal interview pelamar."
-    />
-  );
+  return <JadwalBoard />;
 }
