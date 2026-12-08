@@ -3,7 +3,7 @@
 import "./shell.css";
 import { useEffect, useState, type ReactNode } from "react";
 import { Menu } from "lucide-react";
-import AppSidebar, { type SidebarHelp } from "./AppSidebar";
+import AppSidebar, { type SidebarAccount, type SidebarHelp } from "./AppSidebar";
 import { usePersisted } from "./usePersisted";
 import type { ShellNavItem } from "./nav";
 
@@ -23,6 +23,7 @@ type Props = {
   /** Awalan kunci localStorage, mis. "ewf_admin" → ewf_admin_theme, ewf_admin_side */
   storagePrefix: string;
   help: SidebarHelp;
+  account: SidebarAccount;
   /** Tampilkan tombol Mode Terang/Gelap */
   themeToggle?: boolean;
   /** Header khusus di atas konten (opsional) */
@@ -37,6 +38,7 @@ export default function AppShell({
   title,
   storagePrefix,
   help,
+  account,
   themeToggle = true,
   header,
   children,
@@ -74,6 +76,7 @@ export default function AppShell({
         brandSub={brandSub}
         title={title}
         help={help}
+        account={account}
         collapsed={side === "rail"}
         theme={theme}
         mobileOpen={mobileOpen}

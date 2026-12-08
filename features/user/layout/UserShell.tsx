@@ -13,8 +13,8 @@ export default function UserShell({ children }: Readonly<{ children: ReactNode }
       brandSub="MEMBER AREA"
       title="Member Area"
       storagePrefix="ewf_user"
-      help={{ href: "/dashboard/bantuan" }}
-      themeToggle={false}
+      help={{ href: "/user/dashboard/bantuan" }}
+      account={{ href: "/user/dashboard/pengaturan-akun" }}
     >
       <div className="mx-auto max-w-[1440px]">{children}</div>
     </AppShell>

@@ -163,13 +163,9 @@ export default function DatePicker({
       <div
         role="dialog"
         aria-label="Pilih tanggal"
-        className={`absolute z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] origin-top rounded-2xl border border-softgrey bg-white p-4 shadow-xl transition duration-150 ${
+        className={`absolute z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] origin-top rounded-2xl border border-softgrey bg-white p-4 shadow-xl ${
           align === "right" ? "right-0" : "left-0"
-        } ${
-          open
-            ? "visible translate-y-0 scale-100 opacity-100"
-            : "invisible -translate-y-1 scale-95 opacity-0"
-        }`}
+        } ${open ? "ui-pop" : "hidden"}`}
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-2">

@@ -308,3 +308,20 @@ main {
     transition: none;
   }
 }
+
+/* Panel dropdown/kalender: saat tertutup memakai display:none (class "hidden") supaya
+   tidak ikut menambah tinggi halaman. Animasi muncul dipasang saat dibuka. */
+@keyframes ui-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.95);
+  }
+}
+.ui-pop {
+  animation: ui-pop 150ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-pop {
+    animation: none;
+  }
+}

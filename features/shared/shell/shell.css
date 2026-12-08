@@ -12,6 +12,11 @@
   --s-radius: 28px;
   --s-item-h: 48px;
   --s-item-gap: 6px;
+  --s-brand-h: 72px; /* tinggi area logo */
+  --s-nav-gap: 24px; /* jarak logo ke menu pertama */
+  --s-foot-pt: 14px;
+  --s-foot-pb: 16px;
+  --s-ico: 36px;
   --s-pitch: calc(var(--s-item-h) + var(--s-item-gap));
   --s-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --s-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
@@ -57,6 +62,7 @@
 .shell-side {
   position: sticky;
   top: 0;
+  align-self: flex-start;
   z-index: 40;
   display: flex;
   flex-direction: column;
@@ -91,7 +97,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 72px;
+  height: var(--s-brand-h);
   padding-left: 18px;
   flex-shrink: 0;
   color: #fff;
@@ -129,7 +135,8 @@
 /* Tombol ciutkan/perluas: menempel di tepi kartu */
 .shell-handle {
   position: absolute;
-  top: calc(var(--s-gap) + 26px);
+  /* titik tengah antara pusat logo dan pusat menu pertama */
+  top: calc(var(--s-gap) + (var(--s-brand-h) * 1.5 + var(--s-nav-gap) + var(--s-item-h) / 2) / 2 - 14px);
   right: 0;
   z-index: 5;
   display: grid;
@@ -164,7 +171,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-item-gap);
-  margin-top: 24px;
+  margin-top: var(--s-nav-gap);
 }
 
 /* Tab aktif: pil oranye (warna brand) yang meluncur antar item. */
@@ -235,8 +242,8 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  width: var(--s-ico);
+  height: var(--s-ico);
   margin-left: -8px;
   border-radius: 14px;
   transition:
@@ -271,7 +278,7 @@
   flex-direction: column;
   gap: var(--s-item-gap);
   margin: auto 12px 0;
-  padding: 14px 0 16px;
+  padding: var(--s-foot-pt) 0 var(--s-foot-pb);
   border-top: 1px solid var(--s-side-line);
 }
 .shell-foot .shell-item {
@@ -564,4 +571,105 @@
 .shell-rise {
   animation: shell-rise 0.4s var(--s-ease) backwards;
   animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+/* Layar pendek (laptop zoom 125-150%): rapatkan sidebar bertahap
+   supaya tombol paling bawah tidak keluar dari kartu/layar. */
+@media (max-height: 700px) {
+  .app-shell {
+    --s-item-h: 42px;
+    --s-item-gap: 4px;
+    --s-brand-h: 60px;
+    --s-nav-gap: 14px;
+    --s-foot-pt: 8px;
+    --s-foot-pb: 8px;
+    --s-ico: 32px;
+  }
+}
+
+@media (max-height: 600px) {
+  .app-shell {
+    --s-item-h: 36px;
+    --s-item-gap: 3px;
+    --s-brand-h: 52px;
+    --s-nav-gap: 8px;
+    --s-ico: 28px;
+  }
+  .shell-item {
+    font-size: 13px;
+  }
+}
+
+/* Drawer di HP landscape: daftar menu bisa digulir bila masih kurang tinggi */
+@media (max-width: 1023px) {
+  .shell-nav {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Latar halaman mengikuti tema, supaya overscroll tidak menampilkan putih */
+html:has(.app-shell) {
+  background: #eff2f7;
+}
+html:has(.app-shell[data-theme="dark"]) {
+  background: #111d2c;
+}
+
+/* Mode gelap untuk halaman member. Halaman user memakai kelas Tailwind biasa
+   (bg-white, slate-*), jadi palet dibelokkan hanya di dalam .app-shell.
+   text-white sengaja tidak diubah agar tombol oranye tetap berteks putih. */
+.app-shell[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-ink: #e8edf4;
+  --color-muted: #8fa0b5;
+  --color-softgrey: rgba(255, 255, 255, 0.09);
+
+  --color-slate-50: #1d2e44;
+  --color-slate-100: #223650;
+  --color-slate-200: #2b4059;
+  --color-slate-300: #3a506c;
+  --color-slate-400: #7c8da3;
+  --color-slate-500: #93a3b8;
+  --color-slate-600: #aab8ca;
+  --color-slate-700: #c3cedc;
+
+  --color-orange-50: rgba(236, 112, 19, 0.14);
+  --color-orange-100: rgba(236, 112, 19, 0.22);
+  --color-orange-200: rgba(236, 112, 19, 0.4);
+  --color-green-50: rgba(34, 197, 94, 0.14);
+  --color-emerald-50: rgba(16, 185, 129, 0.14);
+  --color-emerald-100: rgba(16, 185, 129, 0.22);
+  --color-red-50: rgba(239, 68, 68, 0.14);
+  --color-blue-50: rgba(59, 130, 246, 0.16);
+  --color-amber-100: rgba(245, 158, 11, 0.2);
+}
+
+.app-shell[data-theme="dark"] .bg-white {
+  background-color: var(--s-surface);
+}
+.app-shell[data-theme="dark"] .bg-white\/60 {
+  background-color: color-mix(in srgb, var(--s-surface) 60%, transparent);
+}
+.app-shell[data-theme="dark"] .hover\:bg-white:hover {
+  background-color: var(--s-surface);
+}
+
+.app-shell[data-theme="dark"] :is(.text-green-600, .text-green-700, .text-green-800, .text-emerald-600, .text-emerald-700) {
+  color: #4ade80;
+}
+.app-shell[data-theme="dark"] :is(.text-red-600, .text-red-700) {
+  color: #f87171;
+}
+.app-shell[data-theme="dark"] .text-blue-700 {
+  color: #60a5fa;
+}
+.app-shell[data-theme="dark"] .text-orange-700 {
+  color: #fb923c;
+}
+.app-shell[data-theme="dark"] :is(.text-amber-700, .text-amber-800) {
+  color: #fbbf24;
 }

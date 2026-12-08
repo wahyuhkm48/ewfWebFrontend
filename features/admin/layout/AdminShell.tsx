@@ -14,6 +14,7 @@ export default function AdminShell({ children }: Readonly<{ children: ReactNode 
       title="Admin"
       storagePrefix="ewf_admin"
       help={{ href: "mailto:info@ewfpro.com" }}
+      account={{ href: `${ADMIN_BASE}/pengaturan-akun` }}
     >
       {children}
     </AppShell>

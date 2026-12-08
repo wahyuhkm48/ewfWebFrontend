@@ -143,10 +143,8 @@ export default function Select<T extends string>({
         id={listId}
         role="listbox"
         aria-label={ariaLabel}
-        className={`absolute left-0 right-0 z-30 mt-2 max-h-64 origin-top overflow-y-auto rounded-2xl border border-softgrey bg-white p-1.5 shadow-xl transition duration-150 ${
-          open
-            ? "visible translate-y-0 scale-100 opacity-100"
-            : "invisible -translate-y-1 scale-95 opacity-0"
+        className={`absolute left-0 right-0 z-30 mt-2 max-h-64 origin-top overflow-y-auto rounded-2xl border border-softgrey bg-white p-1.5 shadow-xl ${
+          open ? "ui-pop" : "hidden"
         }`}
       >
         {options.map((option, i) => {

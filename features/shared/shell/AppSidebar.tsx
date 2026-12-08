@@ -4,11 +4,12 @@ import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronLeft, CircleHelp, Loader2, LogOut, Moon, Sun } from "lucide-react";
+import { ChevronLeft, CircleHelp, Loader2, LogOut, Moon, Settings, Sun } from "lucide-react";
 import { logout } from "@/features/auth/api";
 import { isActive, type ShellNavItem } from "./nav";
 
 export type SidebarHelp = { href: string; label?: string };
+export type SidebarAccount = { href: string; label?: string };
 
 type Props = {
   nav: ShellNavItem[];
@@ -16,6 +17,7 @@ type Props = {
   brandSub: string;
   title: string;
   help: SidebarHelp;
+  account: SidebarAccount;
   collapsed: boolean;
   theme: "light" | "dark";
   mobileOpen: boolean;
@@ -34,6 +36,7 @@ export default function AppSidebar({
   brandSub,
   title,
   help,
+  account,
   collapsed,
   theme,
   mobileOpen,
@@ -49,9 +52,13 @@ export default function AppSidebar({
   const helpLabel = help.label ?? "Bantuan";
   const helpActive = !isExternal(help.href) && isActive(pathname, { href: help.href });
 
+  const accountLabel = account.label ?? "Pengaturan Akun";
+  const accountActive = isActive(pathname, { href: account.href });
+
   const helpStart = nav.length + 1;
-  const themeIndex = helpStart + 1;
-  const logoutIndex = helpStart + (onToggleTheme ? 2 : 1);
+  const accountIndex = helpStart + 1;
+  const themeIndex = helpStart + 2;
+  const logoutIndex = helpStart + (onToggleTheme ? 3 : 2);
 
   const signOut = async () => {
     if (leaving) return;
@@ -149,6 +156,23 @@ export default function AppSidebar({
             {helpInner}
           </Link>
         )}
+
+        <Link
+          href={account.href}
+          onClick={onNavigate}
+          aria-current={accountActive ? "page" : undefined}
+          data-active={accountActive}
+          className="shell-item"
+          style={order(accountIndex)}
+        >
+          <span className="shell-ico">
+            <Settings size={20} strokeWidth={1.9} />
+          </span>
+          <span className="shell-label">{accountLabel}</span>
+          <span className="shell-tip" aria-hidden="true">
+            {accountLabel}
+          </span>
+        </Link>
 
         {onToggleTheme && (
           <button
