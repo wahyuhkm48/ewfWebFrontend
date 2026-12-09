@@ -7,7 +7,6 @@ import { ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2 } from "lucide-
 import Select from "@/components/ui/Select";
 import { formatDate } from "@/lib/format";
 import { deleteJob, fetchJobs, setJobStatus } from "./api";
-import StatCards from "./StatCards";
 import type { JobListResponse, JobPosting, ListParams } from "./types";
 
 const TYPE_OPTIONS: { value: ListParams["type"]; label: string }[] = [
@@ -118,8 +117,6 @@ export default function LowonganList() {
           <Plus size={18} /> Buat Lowongan
         </Link>
       </div>
-
-      {data && <StatCards stats={data.stats} />}
 
       <div className="lw-panel">
         <div className="lw-toolbar">
