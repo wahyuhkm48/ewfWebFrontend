@@ -1,10 +1,5 @@
-import PagePlaceholder from "@/features/admin/layout/PagePlaceholder";
+import BerandaAdmin from "@/features/admin/dashboard/BerandaAdmin";
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Dashboard"
-      description="Ringkasan lowongan, pelamar, dan jadwal interview."
-    />
-  );
+  return <BerandaAdmin />;
 }
