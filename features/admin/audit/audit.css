@@ -1,0 +1,33 @@
+/* lencana aktivitas */
+.au-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 99px;
+  background: rgba(var(--a, 100, 116, 139), 0.12); color: rgb(var(--a, 71, 85, 105));
+  font-size: 12px; font-weight: 600; text-transform: capitalize; white-space: nowrap;
+}
+.au-badge[data-a="create"] { --a: 21, 128, 61; }
+.au-badge[data-a="update"] { --a: 29, 78, 216; }
+.au-badge[data-a="delete"] { --a: 185, 28, 28; }
+.au-badge[data-a="export"] { --a: 194, 87, 10; }
+
+/* panel detail di sisi kanan */
+.au-drawer {
+  width: min(520px, 100%); height: 100dvh; max-height: none; margin: 0 0 0 auto;
+  padding: 24px; border: 0; overflow-y: auto;
+  background: var(--s-surface); color: var(--s-ink);
+}
+.au-drawer::backdrop { background: rgba(15, 23, 42, 0.4); }
+.au-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.au-drawer-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.au-info { margin: 16px 0 0; font-size: 13px; }
+.au-info > div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--s-line); }
+.au-info dt { color: var(--s-muted); }
+.au-info dd { margin: 0; overflow-wrap: anywhere; }
+.au-drawer h3 { margin: 24px 0 0; font-size: 14px; font-weight: 700; }
+.au-diff { margin-top: 12px; font-size: 13px; }
+.au-diff strong { display: block; margin-bottom: 4px; }
+.au-before, .au-after { margin: 4px 0 0; padding: 6px 10px; border-radius: 8px; overflow-wrap: anywhere; }
+.au-before { background: rgba(220, 38, 38, 0.1); }
+.au-after { background: rgba(22, 163, 74, 0.1); }
+.au-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.au .lw-stats { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.au-table { min-width: 1080px; }

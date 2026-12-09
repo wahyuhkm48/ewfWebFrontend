@@ -1,7 +1,5 @@
-import PagePlaceholder from "@/features/admin/layout/PagePlaceholder";
+import AuditLogPage from "@/features/admin/audit/AuditLogPage";
 
 export default function Page() {
-  return (
-    <PagePlaceholder title="Audit Log" description="Riwayat aktivitas admin pada sistem." />
-  );
+  return <AuditLogPage />;
 }
