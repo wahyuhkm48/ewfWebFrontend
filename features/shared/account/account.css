@@ -1,0 +1,12 @@
+.ac { max-width: 640px; }
+.ac-box { display: grid; gap: 16px; margin-bottom: 20px; padding: 24px; }
+.ac h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.ac-field { display: grid; gap: 6px; }
+.ac-field label { font-size: 13px; font-weight: 600; }
+.ac-field small, .ac-box > small { color: var(--s-muted); font-size: 12px; }
+.ac-field input[aria-invalid="true"] { border-color: #dc2626; }
+.ac-field small[role="alert"] { color: #b91c1c; }
+.ac-field input[readonly] { background: var(--s-canvas); color: var(--s-muted); }
+.ac-check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.ac-ok { margin: 0; padding: 10px 12px; border-radius: 8px; background: rgba(22, 163, 74, 0.1); color: #166534; font-size: 13px; }
+.ac-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
