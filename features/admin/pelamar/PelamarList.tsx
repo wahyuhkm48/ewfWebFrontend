@@ -11,7 +11,6 @@ import HistoryPagination from "@/features/shared/components/HistoryPagination";
 import { formatDate, formatNumber } from "@/lib/format";
 import { ADMIN_BASE } from "@/lib/routes";
 import { deleteApplicant, fetchApplicants, fetchOptions } from "./api";
-import StatCards from "./StatCards";
 import {
   STATUS_OPTIONS,
   type Applicant,
@@ -158,8 +157,6 @@ export default function PelamarList() {
           <Plus size={18} /> Tambah Pelamar Manual
         </Link>
       </div>
-
-      {data && <StatCards stats={data.stats} />}
 
       <div className="lw-panel">
         <div className="pl-toolbar">

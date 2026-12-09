@@ -1,10 +1,5 @@
-import PagePlaceholder from "@/features/admin/layout/PagePlaceholder";
+import LaporanPage from "@/features/admin/laporan/LaporanPage";
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Laporan"
-      description="Rekap lowongan, pelamar, dan hasil seleksi per periode."
-    />
-  );
+  return <LaporanPage />;
 }
