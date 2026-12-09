@@ -1,313 +1,231 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowDownRight,
-  ArrowRight,
-  ArrowUpRight,
-  Bell,
-  CalendarDays,
-  Check,
-  ChevronRight,
-  Clock3,
-  FileText,
-  MapPin,
-  ShieldCheck,
-  Sparkles,
-  UsersRound,
-} from "lucide-react";
+import type { ReactNode } from "react";
+import { Check, Circle } from "lucide-react";
 import { USER_BASE } from "@/lib/routes";
-import { useUserName } from "./useUserName";
+import { STATUS } from "../lamaran/status";
+import { TYPE_LABEL } from "../lowongan/helpers";
+import { useBeranda, type Load } from "./useBeranda";
 
-const recommendations = [
-  {
-    title: "Junior FX & Commodity Broker",
-    location: "Jakarta Pusat",
-    type: "Full Time",
-    posted: "2 hari lalu",
-    featured: true,
-  },
-  {
-    title: "HR People Operations Intern",
-    location: "Jakarta Utara",
-    type: "Magang",
-    posted: "5 hari lalu",
-    featured: false,
-  },
-];
+const dateFormat = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const formatDate = (iso: string) => dateFormat.format(new Date(`${iso.slice(0, 10)}T00:00:00Z`));
 
-export default function DashboardPage() {
-  const userName = useUserName();
+const linkClass =
+  "text-sm font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand";
+
+function Section({ title, href, action, children }: Readonly<{
+  title: string;
+  href: string;
+  action: string;
+  children: ReactNode;
+}>) {
+  return (
+    <section>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="font-display text-lg font-bold text-ink">{title}</h2>
+        <Link href={href} className={linkClass}>{action}</Link>
+      </div>
+      <div className="rounded-lg border border-slate-200 bg-white px-4 sm:px-5">{children}</div>
+    </section>
+  );
+}
+
+function Content<T>({ load, retry, children }: Readonly<{
+  load: Load<T>;
+  retry: () => void;
+  children: (data: T) => ReactNode;
+}>) {
+  if (load.failed) {
+    return (
+      <p role="alert" className="py-5 text-sm text-slate-600">
+        Data belum bisa dimuat.{" "}
+        <button type="button" onClick={retry} className={linkClass}>Coba lagi</button>
+      </p>
+    );
+  }
+  if (load.data === undefined) {
+    return (
+      <div aria-label="Memuat" className="animate-pulse space-y-3 py-5">
+        <div className="h-4 w-2/3 rounded bg-slate-100" />
+        <div className="h-4 w-1/3 rounded bg-slate-100" />
+      </div>
+    );
+  }
+  return <>{children(load.data)}</>;
+}
+
+const Empty = ({ children }: Readonly<{ children: ReactNode }>) => (
+  <p className="py-5 text-sm text-slate-500">{children}</p>
+);
+
+function Donut({ percent }: Readonly<{ percent: number }>) {
+  const value = Math.min(100, Math.max(0, Math.round(percent)));
 
   return (
-    <>
-      <section
-            id="overview"
-            className="scroll-mt-28 rounded-2xl border border-slate-100 bg-white px-5 py-5 shadow-sm sm:px-7 sm:py-6"
-          >
-            <p className="text-sm font-semibold text-brand">Member Dashboard</p>
-            <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-[1.75rem]">
-              Halo, {userName}
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500">
-              Pantau progres lamaran dan temukan peluang karier terbaik Anda di Equityworld
-              Futures.
-            </p>
-          </section>
+    <div
+      role="img"
+      aria-label={`Kelengkapan profil ${value} persen`}
+      className="relative mx-auto h-32 w-32"
+    >
+      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+        <circle cx="60" cy="60" r="50" fill="none" strokeWidth="12" className="stroke-slate-100" />
+        {value > 0 && (
+          <circle
+            cx="60"
+            cy="60"
+            r="50"
+            fill="none"
+            strokeWidth="12"
+            pathLength={100}
+            strokeDasharray={`${value} 100`}
+            className="stroke-brand transition-[stroke-dasharray] duration-700 motion-reduce:transition-none"
+          />
+        )}
+      </svg>
+      <div className="absolute inset-0 grid place-content-center text-center">
+        <span className="font-display text-2xl font-extrabold text-ink">{value}%</span>
+        <span className="text-xs text-slate-500">lengkap</span>
+      </div>
+    </div>
+  );
+}
 
-          <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(19rem,0.85fr)]">
-            <div className="space-y-6">
-              <section
-                id="applications"
-                className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="font-display text-base font-extrabold">Status Lamaran Terbaru</h2>
-                    <p className="mt-1 text-xs text-slate-500">Perbarui secara real-time</p>
-                  </div>
-                  <Link
-                    href="#applications"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
-                  >
-                    Semua lamaran <ChevronRight size={14} />
-                  </Link>
-                </div>
+export default function DashboardPage() {
+  const { greeting, profile, applications, schedule, jobs, retry } = useBeranda();
 
-                <div className="mt-5 flex flex-col gap-4 rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-start gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-100 text-brand">
-                      <UsersRound size={18} />
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-bold">Manager Get Manager</h3>
-                      <p className="mt-1 text-xs text-slate-500">
-                        Equityworld Futures <span className="px-1">•</span> Divisi Bisnis &amp;
-                        Kemitraan
-                      </p>
-                      <p className="mt-2 text-[11px] text-slate-400">Diperbarui hari ini, 10:30</p>
-                    </div>
-                  </div>
-                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1.5 text-[11px] font-bold text-amber-800 sm:ml-auto">
-                    <Clock3 size={13} />
-                    Dalam proses
-                  </span>
-                </div>
-              </section>
+  const name = profile.data?.name.trim();
+  const completeness = profile.data?.completeness;
+  const needsProfile = completeness ? !completeness.ready : false;
+  const applied = new Set(applications.data?.map((a) => a.job?.id));
 
-              <section
-                id="recommendations"
-                className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <Sparkles size={17} className="text-sapphire" />
-                      <h2 className="font-display text-base font-extrabold">
-                        Rekomendasi Lowongan Untuk Anda
-                      </h2>
-                    </div>
-                    <p className="mt-1 text-xs text-slate-500">Pilihan peluang karier minggu ini</p>
-                  </div>
-                  <Link
-                    href={`${USER_BASE}/lowongan`}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-sapphire hover:underline"
-                  >
-                    Semua lowongan <ChevronRight size={14} />
-                  </Link>
-                </div>
+  return (
+    <div className="space-y-8">
+      <header className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
+            {greeting}{name ? `, ${name}` : ""}
+          </h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
+            {needsProfile
+              ? "Lengkapi profil Anda agar bisa mulai melamar."
+              : "Pantau lamaran dan jadwal Anda dari sini."}
+          </p>
+        </div>
+        <Link
+          href={needsProfile ? `${USER_BASE}/profil` : `${USER_BASE}/lowongan`}
+          className="rounded-md bg-brand px-5 py-3 text-center text-sm font-bold text-white hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          {needsProfile ? "Lengkapi profil" : "Cari lowongan"}
+        </Link>
+      </header>
 
-                <div className="mt-5 grid gap-3 md:grid-cols-2">
-                  {recommendations.map((job) => (
-                    <article
-                      key={job.title}
-                      className="flex flex-col rounded-xl border border-slate-200 p-4 transition hover:border-brand/40 hover:shadow-md"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">
-                          {job.type}
-                        </span>
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                            job.featured
-                              ? "bg-emerald-100 text-emerald-700"
-                              : "bg-sapphire/10 text-sapphire"
-                          }`}
-                        >
-                          {job.featured ? "Urgent" : "Baru"}
-                        </span>
-                      </div>
-                      <h3 className="mt-3 text-sm font-extrabold leading-5">{job.title}</h3>
-                      <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
-                        <MapPin size={13} /> {job.location}
-                      </p>
-                      <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-                        <span className="text-[10px] text-slate-400">{job.posted}</span>
-                        <Link
-                          href="#recommendations"
-                          className="inline-flex items-center gap-1 rounded-lg border border-sapphire px-3 py-1.5 text-[11px] font-bold text-sapphire transition hover:bg-sapphire hover:text-white"
-                        >
-                          Lihat Detail <ArrowRight size={13} />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-8">
+          <Section title="Lamaran terbaru" href={`${USER_BASE}/lamaran-saya`} action="Lihat semua">
+            <Content load={applications} retry={retry}>
+              {(list) =>
+                list.length === 0 ? (
+                  <Empty>Belum ada lamaran. Pilih lowongan yang sesuai untuk memulai.</Empty>
+                ) : (
+                  <ul className="divide-y divide-slate-100">
+                    {list.slice(0, 3).map((a) => (
+                      <li key={a.id} className="py-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="font-semibold text-ink">{a.job?.title ?? "Lowongan tidak tersedia"}</p>
+                          <span className={`rounded px-2 py-1 text-xs font-semibold ${STATUS[a.status].badge}`}>
+                            {STATUS[a.status].label}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-slate-500">Dikirim {formatDate(a.applied_at)}</p>
+                        <p className="mt-2 text-sm leading-6 text-slate-600">{STATUS[a.status].note}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              }
+            </Content>
+          </Section>
+
+          <Section title="Lowongan terbuka" href={`${USER_BASE}/lowongan`} action="Lihat semua">
+            <Content load={jobs} retry={retry}>
+              {(list) => {
+                const open = list.filter((j) => j.is_open && !j.is_full && !applied.has(j.id)).slice(0, 4);
+                return open.length === 0 ? (
+                  <Empty>Belum ada lowongan baru untuk Anda saat ini.</Empty>
+                ) : (
+                  <ul className="divide-y divide-slate-100">
+                    {open.map((j) => (
+                      <li key={j.id}>
+                        <Link href={`${USER_BASE}/lowongan/${j.id}`} className="group block py-4">
+                          <p className="font-semibold text-ink group-hover:text-brand">{j.title}</p>
+                          <p className="mt-1 text-xs text-slate-500">
+                            {TYPE_LABEL[j.type]}{j.location ? `, ${j.location}` : ""}. Ditutup {formatDate(j.deadline)}
+                          </p>
                         </Link>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </section>
+                      </li>
+                    ))}
+                  </ul>
+                );
+              }}
+            </Content>
+          </Section>
+        </div>
 
-              <section
-                id="notifications"
-                className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-              >
-                <div className="flex items-center gap-2">
-                  <Bell size={17} className="text-brand" />
-                  <h2 className="font-display text-base font-extrabold">Notifikasi Terbaru</h2>
-                </div>
-                <div className="mt-4 flex items-start gap-3 rounded-xl bg-orange-50/70 p-4">
-                  <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-brand shadow-sm">
-                    <FileText size={14} />
-                  </span>
-                  <p className="text-xs leading-5 text-slate-600">
-                    Lamaran Anda untuk posisi <strong>Manager Get Manager</strong> sedang ditinjau
-                    oleh tim rekrutmen.
-                  </p>
-                </div>
-              </section>
-            </div>
+        <aside className="min-w-0 space-y-8">
+          <Section title="Jadwal interview" href={`${USER_BASE}/jadwal`} action="Detail">
+            <Content load={schedule} retry={retry}>
+              {({ active }) => {
+                const next = active
+                  .filter((i) => !i.is_past)
+                  .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0];
+                if (!next) return <Empty>Belum ada jadwal interview.</Empty>;
+                return (
+                  <div className="space-y-1 py-4 text-sm text-slate-600">
+                    <p className="font-semibold text-ink">{formatDate(next.date)}</p>
+                    <p>{next.time} sampai {next.end_time} WIB</p>
+                    <p>{next.job?.title}</p>
+                    {/^https?:\/\//.test(next.location) ? (
+                      <a href={next.location} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                        Buka tautan interview
+                      </a>
+                    ) : (
+                      <p className="break-words">{next.location}</p>
+                    )}
+                  </div>
+                );
+              }}
+            </Content>
+          </Section>
 
-            <div className="space-y-6">
-              <section
-                id="profile"
-                className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-base font-extrabold">Kelengkapan Profil</h2>
-                  <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-extrabold text-brand">
-                    70% Selesai
-                  </span>
+          <Section title="Profil Anda" href={`${USER_BASE}/profil`} action="Ubah">
+            <Content load={profile} retry={retry}>
+              {({ completeness: c }) => (
+                <div className="py-4">
+                  <Donut percent={c.percent} />
+                  <ul className="mt-5 space-y-2 text-sm text-slate-600">
+                    {c.items.map((item) => (
+                      <li key={item.key} className="flex items-center gap-2">
+                        {item.done ? (
+                          <Check size={16} aria-label="Selesai" className="shrink-0 text-green-600" />
+                        ) : (
+                          <Circle size={16} aria-label="Belum" className="shrink-0 text-slate-300" />
+                        )}
+                        {item.label}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="mt-5 flex justify-center">
-                  <div
-                    role="img"
-                    aria-label="Kelengkapan profil 70 persen"
-                    className="grid h-28 w-28 place-items-center rounded-full"
-                    style={{
-                      background: "conic-gradient(#ec7013 0deg 252deg, #f1f3f5 252deg 360deg)",
-                    }}
-                  >
-                    <div className="grid h-[5.25rem] w-[5.25rem] place-content-center rounded-full bg-white text-center">
-                      <span className="font-display text-2xl font-extrabold">70%</span>
-                      <span className="text-[9px] font-semibold text-slate-500">Tingkat Selesai</span>
-                    </div>
-                  </div>
-                </div>
-                <ul className="mt-5 space-y-3 text-xs">
-                  <li className="flex items-center gap-2.5 text-slate-700">
-                    <Check size={15} className="shrink-0 text-emerald-600" />
-                    Data Pribadi Lengkap
-                  </li>
-                  <li className="flex items-center gap-2.5 text-slate-700">
-                    <Check size={15} className="shrink-0 text-emerald-600" />
-                    Unggah CV terbaru
-                    <span className="ml-auto max-w-24 truncate text-[10px] text-slate-400">
-                      Rina_EW_2025.pdf
-                    </span>
-                  </li>
-                  <li className="flex items-center gap-2.5 text-slate-500">
-                    <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-slate-300" />
-                    Tambah Riwayat Pengalaman Kerja / Magang
-                  </li>
-                  <li className="flex items-center gap-2.5 text-slate-500">
-                    <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-slate-300" />
-                    Tautkan Akun LinkedIn
-                  </li>
-                </ul>
-                <Link
-                  href="#settings"
-                  className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-xs font-bold text-white transition hover:bg-brand/90"
-                >
-                  Lengkapi Profil Sekarang <ArrowUpRight size={14} />
-                </Link>
-              </section>
-
-              <section
-                id="schedule"
-                className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <CalendarDays size={17} className="text-brand" />
-                    <h2 className="font-display text-base font-extrabold">Jadwal Terdekat</h2>
-                  </div>
-                  <span className="rounded-full bg-orange-100 px-2.5 py-1 text-[10px] font-bold text-brand">
-                    1 Acara
-                  </span>
-                </div>
-                <div className="mt-4 rounded-xl border border-slate-200 p-4">
-                  <span className="inline-flex rounded-full bg-[#101c2a] px-2.5 py-1 text-[9px] font-bold tracking-wide text-white">
-                    INTERVIEW USER
-                  </span>
-                  <h3 className="mt-3 text-sm font-extrabold">Manager Get Manager</h3>
-                  <p className="mt-1 text-[11px] leading-5 text-slate-500">
-                    Pewawancara: Bpk. Fikri (VP Business Strategic)
-                  </p>
-                  <div className="mt-4 flex items-start gap-3 rounded-lg bg-slate-50 p-3">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-brand shadow-sm">
-                      <CalendarDays size={17} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-bold leading-4 text-ink">
-                        Kamis, 26 November 2026 <span className="text-slate-400">•</span> 13:30 -
-                        14:30 WIB
-                      </p>
-                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-500">
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin size={11} /> Online via Google Meet
-                        </span>
-                        <a
-                          href="https://meet.google.com/"
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 font-bold text-sapphire hover:underline"
-                        >
-                          Join Meet <ArrowUpRight size={11} />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                  <Link
-                    href="#schedule"
-                    className="mt-3 flex w-full items-center justify-center rounded-lg border border-slate-200 py-2 text-[11px] font-bold text-slate-600 transition hover:border-brand hover:text-brand"
-                  >
-                    Lihat Detail Jadwal
-                  </Link>
-                </div>
-              </section>
-
-              <section
-                id="settings"
-                className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-              >
-                <div className="flex items-start gap-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
-                    <ShieldCheck size={18} />
-                  </span>
-                  <div>
-                    <h2 className="text-sm font-extrabold">Akun Anda Terlindungi</h2>
-                    <p className="mt-1 text-xs leading-5 text-slate-500">
-                      Pastikan informasi profil Anda selalu terbaru.
-                    </p>
-                    <Link
-                      href="#profile"
-                      className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
-                    >
-                      Periksa profil <ArrowDownRight size={14} />
-                    </Link>
-                  </div>
-                </div>
-              </section>
-            </div>
-          </div>
-    </>
+              )}
+            </Content>
+          </Section>
+        </aside>
+      </div>
+    </div>
   );
 }
