@@ -13,7 +13,7 @@ export default function AdminShell({ children }: Readonly<{ children: ReactNode 
       brandSub="ADMIN PANEL"
       title="Admin"
       storagePrefix="ewf_admin"
-      help={{ href: "mailto:info@ewfpro.com" }}
+      help={{ href: `${ADMIN_BASE}/bantuan` }}
       account={{ href: `${ADMIN_BASE}/pengaturan-akun` }}
     >
       {children}

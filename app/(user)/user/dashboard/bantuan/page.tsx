@@ -1,5 +1,6 @@
-import SectionPlaceholder from "@/features/user/dashboard/components/SectionPlaceholder";
+import HelpCenter from "@/features/shared/help/HelpCenter";
+import { userHelp } from "@/features/shared/help/userHelp";
 
 export default function Page() {
-  return <SectionPlaceholder title="Bantuan" />;
+  return <HelpCenter content={userHelp} />;
 }
