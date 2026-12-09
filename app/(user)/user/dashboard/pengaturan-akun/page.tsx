@@ -1,5 +1,6 @@
-import SectionPlaceholder from "@/features/user/dashboard/components/SectionPlaceholder";
+import "@/features/admin/lowongan/lowongan.css";
+import AccountSettings from "@/features/shared/account/AccountSettings";
 
 export default function Page() {
-  return <SectionPlaceholder title="Pengaturan Akun" />;
+  return <AccountSettings />;
 }
