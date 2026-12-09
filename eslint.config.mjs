@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".github/**",
   ]),
 
   // ===== Batas impor antar sisi dan lapisan =====
