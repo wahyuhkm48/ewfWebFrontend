@@ -1068,6 +1068,9 @@ const Masonry = ({
                 className={IMAGE}
                 src={item.img}
                 alt={item.alt ?? item.title ?? ''}
+                width={item.width ?? 600}
+                height={item.height ?? 400}
+                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
                 draggable={false}
                 decoding="async"
                 ref={image => {
@@ -1134,7 +1137,16 @@ const Masonry = ({
           aria-hidden="true"
         >
           <div className={MEDIA}>
-            <Image className={IMAGE} src={ghost.item.img} alt="" data-loaded="" draggable={false} />
+            <Image
+              className={IMAGE}
+              src={ghost.item.img}
+              alt=""
+              width={ghost.item.width ?? 600}
+              height={ghost.item.height ?? 400}
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+              data-loaded=""
+              draggable={false}
+            />
           </div>
         </div>
       ))}
@@ -1154,6 +1166,9 @@ const Masonry = ({
               data-box-image=""
               src={openItem.img}
               alt={openItem.alt ?? openItem.title ?? ''}
+              width={1920}
+              height={1440}
+              sizes="100vw"
               draggable={false}
               style={{ width: box.width, height: box.height, left: box.left, top: box.top, borderRadius: 6 }}
               onClick={closeBox}

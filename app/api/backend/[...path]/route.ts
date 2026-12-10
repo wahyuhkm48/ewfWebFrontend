@@ -10,8 +10,9 @@ const BLOCKED = new Set(["auth/login", "auth/register"]);
 async function forward(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const target = path.join("/");
+  const unsafe = path.some((s) => s === "." || s === ".." || /[\\/%]/.test(s));
 
-  if (BLOCKED.has(target)) {
+  if (unsafe || BLOCKED.has(target)) {
     return NextResponse.json({ message: "Tidak ditemukan." }, { status: 404 });
   }
 

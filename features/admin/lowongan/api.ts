@@ -1,50 +1,8 @@
-import { BACKEND_PROXY } from "@/lib/api";
+import { backendRequest } from "@/lib/backend";
 import type { JobInput, JobListResponse, JobPosting, ListParams } from "./types";
 
-export class LowonganError extends Error {
-  status: number;
-  fields: Record<string, string>;
-
-  constructor(status: number, message: string, fields: Record<string, string> = {}) {
-    super(message);
-    this.status = status;
-    this.fields = fields;
-  }
-}
-
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(`${BACKEND_PROXY}/admin/job-postings${path}`, {
-      ...init,
-      cache: "no-store",
-      headers: {
-        Accept: "application/json",
-        ...(init.body ? { "Content-Type": "application/json" } : {}),
-      },
-    });
-  } catch {
-    throw new LowonganError(0, "Tidak dapat terhubung ke server.");
-  }
-
-  if (res.status === 401) {
-    window.location.replace("/masuk");
-    throw new LowonganError(401, "Sesi berakhir. Silakan masuk kembali.");
-  }
-
-  if (res.status === 204) return undefined as T;
-
-  const body = await res.json().catch(() => ({}));
-
-  if (!res.ok) {
-    const fields: Record<string, string> = {};
-    for (const [key, msgs] of Object.entries(body.errors ?? {})) {
-      fields[key] = (msgs as string[])[0];
-    }
-    throw new LowonganError(res.status, body.message ?? "Terjadi kesalahan.", fields);
-  }
-
-  return body as T;
+function request<T>(path: string, init?: RequestInit): Promise<T> {
+  return backendRequest<T>(`/admin/job-postings${path}`, init);
 }
 
 export function fetchJobs(p: ListParams): Promise<JobListResponse> {

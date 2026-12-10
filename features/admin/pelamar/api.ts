@@ -1,5 +1,4 @@
-import { BACKEND_PROXY } from "@/lib/api";
-import { LowonganError } from "../lowongan/api";
+import { backendRequest } from "@/lib/backend";
 import type {
   Applicant,
   ApplicantInput,
@@ -9,39 +8,8 @@ import type {
   ListParams,
 } from "./types";
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(`${BACKEND_PROXY}/admin/applicants${path}`, {
-      ...init,
-      cache: "no-store",
-      headers: {
-        Accept: "application/json",
-        ...(init.body ? { "Content-Type": "application/json" } : {}),
-      },
-    });
-  } catch {
-    throw new LowonganError(0, "Tidak dapat terhubung ke server.");
-  }
-
-  if (res.status === 401) {
-    window.location.replace("/masuk");
-    throw new LowonganError(401, "Sesi berakhir. Silakan masuk kembali.");
-  }
-
-  if (res.status === 204) return undefined as T;
-
-  const body = await res.json().catch(() => ({}));
-
-  if (!res.ok) {
-    const fields: Record<string, string> = {};
-    for (const [key, msgs] of Object.entries(body.errors ?? {})) {
-      fields[key] = (msgs as string[])[0];
-    }
-    throw new LowonganError(res.status, body.message ?? "Terjadi kesalahan.", fields);
-  }
-
-  return body as T;
+function request<T>(path: string, init?: RequestInit): Promise<T> {
+  return backendRequest<T>(`/admin/applicants${path}`, init);
 }
 
 export function fetchApplicants(p: ListParams): Promise<ApplicantListResponse> {

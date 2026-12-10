@@ -26,7 +26,8 @@ export async function backendRequest<T>(path: string, init: RequestInit = {}): P
         ...init.headers,
       },
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
     throw new BackendError(0, "Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi.");
   }
 
@@ -34,6 +35,8 @@ export async function backendRequest<T>(path: string, init: RequestInit = {}): P
     window.location.replace("/masuk");
     throw new BackendError(401, "Sesi berakhir. Silakan masuk kembali.");
   }
+
+  if (res.status === 204) return undefined as T;
 
   const body = await res.json().catch(() => ({}));
 

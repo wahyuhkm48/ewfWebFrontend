@@ -11,6 +11,9 @@ const BATCH = 4;
 function pageUrl(f: ServerFilters, page: number) {
   const qs = new URLSearchParams({ page: String(page), per_page: String(PER_PAGE) });
 
+  // Stats hanya dibutuhkan dari halaman pertama
+  if (page > 1) qs.set("without_stats", "1");
+
   for (const key of ["job", "type", "status", "source", "from", "to"] as const) {
     if (f[key]) qs.set(key, f[key]);
   }

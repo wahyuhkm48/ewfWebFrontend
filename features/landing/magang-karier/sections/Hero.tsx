@@ -15,7 +15,7 @@ export default function Hero() {
       <div className={`${HERO_FRAME} flex-col lg:flex-row`}>
         <div className="relative aspect-[4/3] w-full shrink-0 sm:aspect-[16/9] lg:absolute lg:inset-0 lg:aspect-auto">
           <Image
-            src="/images/hero-magang.png"
+            src="/images/hero-magang.webp"
             alt=""
             fill
             priority

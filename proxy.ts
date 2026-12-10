@@ -1,38 +1,30 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { ROLE_COOKIE, SESSION_COOKIE } from "@/lib/server/session";
 import { ADMIN_BASE, USER_BASE } from "@/lib/routes";
 
-const SESSION_COOKIE = "ewf_session";
-const ROLE_COOKIE = "ewf_role";
-
-const within = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
-
+/**
+ * Penyaring cepat di edge (UX saja). Keamanan sebenarnya tetap di Laravel:
+ * middleware "auth:sanctum" dan "admin" membalas 401/403.
+ */
 export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
-  const signedIn = request.cookies.has(SESSION_COOKIE);
+  const { pathname } = request.nextUrl;
+
+  if (!request.cookies.has(SESSION_COOKIE)) {
+    const url = new URL("/masuk", request.url);
+    url.searchParams.set("next", pathname);
+    return NextResponse.redirect(url);
+  }
+
   const role = request.cookies.get(ROLE_COOKIE)?.value;
+  const inUserArea = pathname === USER_BASE || pathname.startsWith(`${USER_BASE}/`);
+  const inAdminArea = !inUserArea && (pathname === ADMIN_BASE || pathname.startsWith(`${ADMIN_BASE}/`));
 
-  const inAdmin = within(pathname, ADMIN_BASE);
-  const inUser = within(pathname, USER_BASE);
-
-  const go = (path: string) => NextResponse.redirect(new URL(path, request.url));
-
-  // Belum masuk: ke halaman masuk, ingat tujuan awalnya
-  if ((inAdmin || inUser) && !signedIn) {
-    return go(`/masuk?next=${encodeURIComponent(pathname + search)}`);
-  }
-
-  // Salah area untuk perannya
-  if (signedIn && inAdmin && role === "user") return go(USER_BASE);
-  if (signedIn && inUser && role === "admin") return go(ADMIN_BASE);
-
-  // Sudah masuk tidak perlu melihat halaman masuk/daftar
-  if (signedIn && (pathname === "/masuk" || pathname === "/daftar") && role) {
-    return go(role === "admin" ? ADMIN_BASE : USER_BASE);
-  }
+  if (inAdminArea && role === "user") return NextResponse.redirect(new URL(USER_BASE, request.url));
+  if (inUserArea && role === "admin") return NextResponse.redirect(new URL(ADMIN_BASE, request.url));
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/user/dashboard/:path*", "/masuk", "/daftar"],
+  matcher: ["/dashboard/:path*", "/user/dashboard/:path*"],
 };

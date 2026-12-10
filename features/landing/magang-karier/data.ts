@@ -50,31 +50,31 @@ export const journey = [
   {
     title: "Orientasi",
     desc: "Pengenalan perusahaan, budaya kerja, struktur divisi, dan aturan di industri perdagangan berjangka.",
-    image: "/images/magang/orientasi.png",
+    image: "/images/magang/orientasi.webp",
     alt: "Sesi orientasi peserta magang",
   },
   {
     title: "Belajar Dasar",
     desc: "Mempelajari dasar pasar berjangka, produk yang diperdagangkan, dan alur kerja divisi penempatan.",
-    image: "/images/magang/belajar.png",
+    image: "/images/magang/belajar.webp",
     alt: "Peserta magang belajar dasar pasar berjangka",
   },
   {
     title: "Mengerjakan Proyek",
     desc: "Mengerjakan tugas dan proyek nyata bersama mentor sesuai bidang penempatan.",
-    image: "/images/magang/proyek.png",
+    image: "/images/magang/proyek.webp",
     alt: "Peserta magang mengerjakan proyek",
   },
   {
     title: "Presentasi Hasil",
     desc: "Memaparkan hasil kerja di depan mentor dan tim untuk mendapatkan masukan.",
-    image: "/images/magang/presentasi.png",
+    image: "/images/magang/presentasi.webp",
     alt: "Peserta magang mempresentasikan hasil",
   },
   {
     title: "Evaluasi & Sertifikat",
     desc: "Penilaian akhir dari mentor. Peserta yang menyelesaikan program menerima sertifikat.",
-    image: "/images/magang/evaluasi.png",
+    image: "/images/magang/evaluasi.webp",
     alt: "Penyerahan sertifikat magang",
   },
 ];
@@ -89,8 +89,8 @@ const GALLERY_HEIGHTS = [
 
 export const galleryItems = GALLERY_HEIGHTS.map((height, i) => ({
   id: `kegiatan-${i + 1}`,
-  img: `/images/galeri/kegiatan-${i + 1}.png`,
-  url: `/images/galeri/kegiatan-${i + 1}.png`,
+  img: `/images/galeri/kegiatan-${i + 1}.webp`,
+  url: `/images/galeri/kegiatan-${i + 1}.webp`,
   width: 600,
   height,
   alt: `Kegiatan magang ${i + 1}`,

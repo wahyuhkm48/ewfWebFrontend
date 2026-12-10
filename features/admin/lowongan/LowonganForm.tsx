@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save } from "lucide-react";
 import DatePicker from "@/components/ui/DatePicker";
-import { createJob, LowonganError, updateJob } from "./api";
+import { BackendError } from "@/lib/backend";
+import { createJob, updateJob } from "./api";
 import { DOCUMENT_OPTIONS, type DocumentType, type JobInput, type JobPosting, type JobType } from "./types";
 
 function localToday() {
@@ -75,7 +76,7 @@ export default function LowonganForm({ job }: Readonly<{ job?: JobPosting }>) {
       router.push("/dashboard/lowongan");
       router.refresh();
     } catch (err) {
-      if (err instanceof LowonganError && Object.keys(err.fields).length) setErrors(err.fields);
+      if (err instanceof BackendError && Object.keys(err.fields).length) setErrors(err.fields);
       else setFormError((err as Error).message);
       setSaving(false);
     }

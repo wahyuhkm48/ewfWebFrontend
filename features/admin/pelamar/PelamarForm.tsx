@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Save } from "lucide-react";
 import DatePicker from "@/components/ui/DatePicker";
 import Select from "@/components/ui/Select";
-import { LowonganError } from "../lowongan/api";
+import { BackendError } from "@/lib/backend";
 import { createApplicant, updateApplicant } from "./api";
 import {
   INITIAL_STATUS_OPTIONS,
@@ -85,7 +85,7 @@ export default function PelamarForm({ jobs, applicant }: Readonly<Props>) {
       router.push("/dashboard/pelamar");
       router.refresh();
     } catch (err) {
-      if (err instanceof LowonganError && Object.keys(err.fields).length) setErrors(err.fields);
+      if (err instanceof BackendError && Object.keys(err.fields).length) setErrors(err.fields);
       else setFormError((err as Error).message);
       setSaving(false);
     }
