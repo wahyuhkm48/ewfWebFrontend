@@ -9,6 +9,7 @@ import Select from "@/components/ui/Select";
 import { formatDate } from "@/lib/format";
 import { ADMIN_BASE } from "@/lib/routes";
 import { DOCUMENT_OPTIONS } from "../lowongan/types";
+import { BackendError } from "@/lib/backend";
 import { fetchApplicant, getDocumentUrl, setApplicantStatus } from "./api";
 import { STATUS_HINT, statusChoices, type Applicant, type ApplicantStatus } from "./types";
 
@@ -37,7 +38,11 @@ export default function PelamarDetail({ id }: Readonly<{ id: string }>) {
 
     fetchApplicant(id)
       .then((applicant) => !cancelled && setState({ id, applicant }))
-      .catch((e: Error) => !cancelled && setState({ id, error: e.message }));
+      .catch((e: Error) => {
+        if (cancelled) return;
+        const notFound = e instanceof BackendError && e.status === 404;
+        setState({ id, error: notFound ? "Pelamar tidak ditemukan atau sudah dihapus." : e.message });
+      });
 
     return () => {
       cancelled = true;
@@ -58,6 +63,9 @@ export default function PelamarDetail({ id }: Readonly<{ id: string }>) {
     return (
       <section className="shell-page">
         <div className="lw-error" style={{ margin: 0 }}>{state.error ?? "Pelamar tidak ditemukan."}</div>
+        <Link href={`${ADMIN_BASE}/pelamar`} className="lw-btn ghost" style={{ marginTop: 16, display: "inline-flex" }}>
+          <ArrowLeft size={18} /> Kembali ke daftar pelamar
+        </Link>
       </section>
     );
   }
