@@ -11,7 +11,10 @@ type Props = {
   canApply: boolean;
   /** false bila sudah menampilkan semua data. */
   canReset: boolean;
-  exportHref: string;
+  onExport: () => void;
+  /** true selama file Excel sedang disiapkan. */
+  exporting: boolean;
+  exportError?: string;
 };
 
 const fieldLabel = "type-micro mb-1.5 block font-semibold uppercase tracking-[0.1em] text-muted";
@@ -24,7 +27,9 @@ export default function FilterBar({
   onReset,
   canApply,
   canReset,
-  exportHref,
+  onExport,
+  exporting,
+  exportError,
 }: Props) {
   return (
     <form
@@ -72,12 +77,19 @@ export default function FilterBar({
         >
           <RotateCcw size={14} /> Reset
         </button>
-        <a
-          href={exportHref}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-semibold text-ink transition hover:bg-white/70"
+        <button
+          type="button"
+          onClick={onExport}
+          disabled={exporting}
+          className={`inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-semibold text-ink transition enabled:hover:bg-white/70 ${disabledStyle}`}
         >
-          <Download size={14} /> Export CSV
-        </a>
+          <Download size={14} /> {exporting ? "Menyiapkan…" : "Export Excel"}
+        </button>
+        {exportError && (
+          <p role="alert" className="col-span-2 w-full text-[12px] font-medium text-red-600">
+            {exportError}
+          </p>
+        )}
       </div>
     </form>
   );

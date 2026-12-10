@@ -8,7 +8,7 @@ import { Activity, CalendarDays, CheckCircle2, Download, Eye, RotateCcw, Search,
 import DatePicker from "@/components/ui/DatePicker";
 import Select from "@/components/ui/Select";
 import HistoryPagination from "@/features/shared/components/HistoryPagination";
-import { downloadXlsx } from "../laporan/export";
+import { downloadXlsx } from "@/lib/xlsx";
 import { shiftDays, todayISO } from "../laporan/report";
 import AuditDetail from "./AuditDetail";
 import { fetchAudit, fetchAuditExport, formatTime, type AuditLog, type AuditResponse, type Filters } from "./api";
@@ -32,15 +32,6 @@ const toRow = (l: AuditLog) => [
   formatTime(l.created_at), l.actor_name ?? l.actor_email ?? "-", l.role ?? "-", l.action,
   l.module, l.description, l.ip_address ?? "-", l.status === "success" ? "Berhasil" : "Gagal",
 ];
-
-function saveCsv(name: string, rows: string[][]) {
-  const cell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([`\uFEFF${rows.map((r) => r.map(cell).join(",")).join("\r\n")}`], { type: "text/csv;charset=utf-8" }));
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-}
 
 export default function AuditLogPage() {
   const [search, setSearch] = useState("");
@@ -72,14 +63,16 @@ export default function AuditLogPage() {
   const period = PERIODS.find((p) => p.value && params.to === todayISO() && params.from === shiftDays(todayISO(), -Number(p.value)))?.value ?? "";
   const dirty = !!search || Object.keys(EMPTY).some((k) => params[k as keyof Filters]);
 
-  async function exportAs(type: "csv" | "xlsx") {
+  async function exportExcel() {
     setNotice("Menyiapkan file…");
     try {
       const { q, role, action, status, from, to } = params;
       const rows = (await fetchAuditExport({ q, role, action, status, from, to })).map(toRow);
-      const name = `audit-log-${todayISO()}.${type}`;
-      if (type === "csv") saveCsv(name, [HEADERS, ...rows]);
-      else await downloadXlsx(name, { name: "Audit Log", columns: HEADERS.map((header) => ({ header, width: 16 })), rows });
+      await downloadXlsx(`audit-log-${todayISO()}.xlsx`, {
+        name: "Audit Log",
+        columns: HEADERS.map((header) => ({ header, width: 16 })),
+        rows,
+      });
       setNotice(`${rows.length} catatan diekspor.`);
     } catch {
       setNotice("Ekspor gagal. Silakan coba lagi.");
@@ -95,8 +88,7 @@ export default function AuditLogPage() {
           <p role="status">{notice}</p>
         </div>
         <div className="au-actions">
-          <button type="button" className="lw-btn ghost" onClick={() => exportAs("csv")}><Download size={18} /> CSV</button>
-          <button type="button" className="lw-btn" onClick={() => exportAs("xlsx")}><Download size={18} /> Export Excel</button>
+          <button type="button" className="lw-btn" onClick={exportExcel}><Download size={18} /> Export Excel</button>
         </div>
       </div>
 

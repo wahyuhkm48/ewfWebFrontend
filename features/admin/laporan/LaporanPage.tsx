@@ -10,7 +10,8 @@ import { fetchOptions } from "../pelamar/api";
 import type { JobOption } from "../pelamar/types";
 import { fetchReport } from "./api";
 import ApplicantTable from "./ApplicantTable";
-import { applicantsSheet, downloadXlsx, recapSheet } from "./export";
+import { downloadXlsx } from "@/lib/xlsx";
+import { applicantsSheet, recapSheet } from "./export";
 import FilterBar from "./FilterBar";
 import RecapTable from "./RecapTable";
 import {

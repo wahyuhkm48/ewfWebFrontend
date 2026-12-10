@@ -1,7 +1,8 @@
-import { api, apiUrl } from "@/lib/api";
+import { api } from "@/lib/api";
 import type {
   Filters,
   HistoryResponse,
+  HistoryRow,
   PivotResponse,
 } from "@/features/shared/market/types";
 
@@ -23,8 +24,13 @@ export function getHistory(filters: Filters, page: number, signal?: AbortSignal)
   );
 }
 
-export function exportUrl(filters: Filters) {
-  return apiUrl(`/market/${filters.slug}/history/export?${historyParams(filters)}`);
+/** Semua baris pada rentang filter, untuk dijadikan file Excel. */
+export async function getHistoryExport(filters: Filters) {
+  const res = await api<{ data: HistoryRow[] }>(
+    `/market/${filters.slug}/history/export?${historyParams(filters)}`,
+    { cache: "no-store" },
+  );
+  return res.data;
 }
 
 export function getPivot(slug: string, date?: string, signal?: AbortSignal) {

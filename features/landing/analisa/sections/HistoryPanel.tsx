@@ -6,7 +6,9 @@ import ChartCard from "../components/ChartCard";
 import FilterBar from "../components/FilterBar";
 import HistoryTable from "../components/HistoryTable";
 import InstrumentTabs from "../components/InstrumentTabs";
-import { exportUrl, getHistory } from "../api";
+import { getHistory, getHistoryExport } from "../api";
+import { historySheet } from "../export";
+import { downloadXlsx } from "@/lib/xlsx";
 import { getLive } from "@/features/shared/market/api";
 import type { Filters, HistoryResponse, Instrument } from "../../../shared/market/types";
 import RevealGroup from "@/components/ui/RevealGroup";
@@ -30,6 +32,8 @@ export default function HistoryPanel({ instruments, active, onPivot }: Props) {
   const [loadedKey, setLoadedKey] = useState("");
   const [error, setError] = useState<{ key: string; message: string } | null>(null);
   const [feed, setFeed] = useState<boolean | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
 
   const key = JSON.stringify([applied, page]);
   const failed = error?.key === key;
@@ -89,6 +93,21 @@ export default function HistoryPanel({ instruments, active, onPivot }: Props) {
     !range ||
     ((draft.from || range.from) === range.from && (draft.to || range.to) === range.to);
   const hasFilter = applied.from !== "" || applied.to !== "";
+
+  async function exportExcel() {
+    setExporting(true);
+    setExportError("");
+    try {
+      const rows = await getHistoryExport(applied);
+      const label = selected?.label ?? applied.slug;
+      const name = `riwayat-${applied.slug}-${applied.from || "awal"}-sd-${applied.to || "terbaru"}.xlsx`;
+      await downloadXlsx(name, historySheet(label, rows));
+    } catch {
+      setExportError("Ekspor gagal. Silakan coba lagi.");
+    } finally {
+      setExporting(false);
+    }
+  }
   const canApply = !loading && !sameRange;
   const canReset = !loading && (hasFilter || !sameRange);
 
@@ -169,7 +188,9 @@ export default function HistoryPanel({ instruments, active, onPivot }: Props) {
                   onReset={() => changeInstrument(applied.slug)}
                   canApply={canApply}
                   canReset={canReset}
-                  exportHref={exportUrl(applied)}
+                  onExport={exportExcel}
+                  exporting={exporting}
+                  exportError={exportError}
                 />
               }
               onPivot={(date) => onPivot(instrument?.slug ?? applied.slug, date)}
