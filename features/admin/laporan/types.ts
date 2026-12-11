@@ -57,3 +57,28 @@ export type FetchedReport = {
 
 export type DetailKey = "name" | "job" | "type" | "source" | "date" | "status";
 export type RecapKey = "title" | "total" | "baru" | "screening" | "interview" | "diterima" | "ditolak" | "rate";
+
+/** Satu tanggal pada tren harian dari server (tanggal tanpa pelamar tetap ada, count 0). */
+export type TrendPoint = { date: string; count: number };
+
+/** Bentuk respons GET /admin/reports/recruitment (snake_case dari Laravel). */
+export type RecruitmentReport = {
+  summary: {
+    total: number;
+    in_process: number;
+    accepted: number;
+    rejected: number;
+    from_user: number;
+    manual: number;
+    counts: StatusCounts;
+  };
+  recap: RecapRow[];
+  trend: TrendPoint[];
+};
+
+/** Hasil fetchRecruitment setelah disesuaikan ke tipe frontend. */
+export type ServerStats = {
+  summary: Summary;
+  recap: RecapRow[];
+  trend: TrendPoint[];
+};

@@ -9,6 +9,7 @@ import type {
   StatusCounts,
   Summary,
   TrendBucket,
+  TrendPoint,
 } from "./types";
 
 export const PAGE_SIZE = 10;
@@ -126,15 +127,19 @@ function nextBucket(ms: number, g: Granularity): number {
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
 }
 
-/** Jumlah pelamar per hari/minggu/bulan (otomatis menurut panjang periode), termasuk periode kosong. */
-export function buildTrend(
-  rows: Applicant[],
+/**
+ * Mengelompokkan titik harian ke hari/minggu/bulan (otomatis menurut panjang periode), termasuk periode kosong.
+ * Dipakai untuk tren dari server maupun dari baris pelamar di browser.
+ */
+export function bucketTrend(
+  points: TrendPoint[],
   from: string,
   to: string,
 ): { granularity: Granularity; buckets: TrendBucket[] } {
-  if (rows.length === 0) return { granularity: "day", buckets: [] };
+  // Sama seperti sebelumnya: tanpa pelamar sama sekali, grafik menampilkan keadaan kosong
+  if (!points.some((p) => p.count > 0)) return { granularity: "day", buckets: [] };
 
-  const dates = rows.map((r) => r.applied_at.slice(0, 10));
+  const dates = points.map((p) => p.date.slice(0, 10));
   const startISO = from || dates.reduce((a, b) => (a < b ? a : b));
   const endISO = to || dates.reduce((a, b) => (a > b ? a : b));
   const start = dayMs(startISO);
@@ -145,9 +150,9 @@ export function buildTrend(
   const g = pickGranularity(start, end);
   const counts = new Map<number, number>();
 
-  for (const d of dates) {
-    const k = bucketStart(dayMs(d), g);
-    counts.set(k, (counts.get(k) ?? 0) + 1);
+  for (const p of points) {
+    const k = bucketStart(dayMs(p.date.slice(0, 10)), g);
+    counts.set(k, (counts.get(k) ?? 0) + p.count);
   }
 
   const buckets: TrendBucket[] = [];
@@ -171,6 +176,15 @@ export function buildTrend(
   }
 
   return { granularity: g, buckets };
+}
+
+/** Tren dari baris pelamar di browser (dipakai saat pencarian aktif). */
+export function buildTrend(rows: Applicant[], from: string, to: string) {
+  return bucketTrend(
+    rows.map((r) => ({ date: r.applied_at.slice(0, 10), count: 1 })),
+    from,
+    to,
+  );
 }
 
 export const GRANULARITY_LABEL: Record<Granularity, string> = { day: "hari", week: "minggu", month: "bulan" };
