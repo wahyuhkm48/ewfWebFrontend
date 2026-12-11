@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { backendUrl } from "@/lib/server/backend";
+import { backendUrl, clientHeaders } from "@/lib/server/backend";
 import { SESSION_COOKIE, endSession, isSameOrigin } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +28,7 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
     return NextResponse.json({ message: "Sesi berakhir. Silakan masuk kembali." }, { status: 401 });
   }
 
-  const headers = new Headers({ Accept: "application/json", Authorization: `Bearer ${token}` });
+  const headers = new Headers({ Accept: "application/json", Authorization: `Bearer ${token}`, ...clientHeaders(request) });
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("Content-Type", contentType);
 

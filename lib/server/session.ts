@@ -3,7 +3,8 @@ import type { NextResponse } from "next/server";
 export const SESSION_COOKIE = "ewf_session";
 export const ROLE_COOKIE = "ewf_role";
 
-const MAX_AGE = 60 * 60 * 24 * 7; // sama dengan masa berlaku token di Laravel (7 hari)
+const MAX_AGE_USER = 60 * 60 * 24 * 7; // sama dengan token pengguna di Laravel
+const MAX_AGE_ADMIN = 60 * 60 * 8;     // sama dengan token admin
 
 const base = {
   httpOnly: true,
@@ -13,8 +14,9 @@ const base = {
 };
 
 export function startSession(res: NextResponse, token: string, role: string) {
-  res.cookies.set(SESSION_COOKIE, token, { ...base, maxAge: MAX_AGE });
-  res.cookies.set(ROLE_COOKIE, role, { ...base, maxAge: MAX_AGE });
+  const maxAge = role === "admin" ? MAX_AGE_ADMIN : MAX_AGE_USER;
+  res.cookies.set(SESSION_COOKIE, token, { ...base, maxAge });
+  res.cookies.set(ROLE_COOKIE, role, { ...base, maxAge });
 }
 
 export function endSession(res: NextResponse) {

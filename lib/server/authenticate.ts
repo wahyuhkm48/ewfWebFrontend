@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { backendUrl } from "./backend";
+import { backendUrl, clientHeaders } from "./backend";
 import { isSameOrigin, startSession } from "./session";
 
 /** Masuk atau daftar ke Laravel, lalu simpan token di cookie httpOnly. */
@@ -12,7 +12,7 @@ export async function authenticate(request: Request, path: "/auth/login" | "/aut
   try {
     upstream = await fetch(backendUrl(path), {
       method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      headers: { Accept: "application/json", "Content-Type": "application/json", ...clientHeaders(request) },
       body: await request.text(),
       cache: "no-store",
     });
