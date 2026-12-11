@@ -17,7 +17,7 @@ const EMPTY: Filters = { q: "", role: "", action: "", status: "", from: "", to: 
 const HEADERS = ["Waktu", "Pengguna", "Role", "Aktivitas", "Modul", "Deskripsi", "Alamat IP", "Status"];
 const opt = (value: string, label: string) => ({ value, label });
 const ROLES = [opt("", "Semua role"), opt("admin", "Admin"), opt("user", "User")];
-const ACTIONS = [opt("", "Semua aktivitas"), ...["login", "logout", "create", "update", "delete", "export"].map((a) => opt(a, a))];
+const ACTIONS = [opt("", "Semua aktivitas"), ...["login", "logout", "create", "update", "delete", "export", "access"].map((a) => opt(a, a))];
 const STATUSES = [opt("", "Semua status"), opt("success", "Berhasil"), opt("failed", "Gagal")];
 const PERIODS = [opt("", "Pilih periode"), opt("0", "Hari ini"), opt("6", "7 hari terakhir"), opt("29", "30 hari terakhir")];
 const CARDS = [

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { backendUrl } from "@/lib/server/backend";
+import { backendUrl, clientHeaders } from "@/lib/server/backend";
 import { SESSION_COOKIE, endSession, isSameOrigin } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
       // Cabut token di Laravel supaya tidak bisa dipakai lagi
       await fetch(backendUrl("/auth/logout"), {
         method: "POST",
-        headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+        headers: { Accept: "application/json", Authorization: `Bearer ${token}`, ...clientHeaders(request) },
         cache: "no-store",
       });
     } catch {
