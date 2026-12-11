@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
-const ENFORCE = false; // ubah ke true setelah Report-Only bersih di semua halaman
+const ENFORCE = true; // ubah ke true setelah Report-Only bersih di semua halaman
 
 // Browser memanggil Laravel langsung lewat lib/api.ts (NEXT_PUBLIC_API_URL), jadi origin-nya harus diizinkan
 const apiOrigin = (() => {
@@ -21,7 +21,7 @@ const csp = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  ENFORCE && isProd ? "upgrade-insecure-requests" : "",
+  ENFORCE && apiOrigin.startsWith("https://") ? "upgrade-insecure-requests" : "",
 ].filter(Boolean).join("; ").replace(/\s{2,}/g, " ");
 
 const nextConfig: NextConfig = {
