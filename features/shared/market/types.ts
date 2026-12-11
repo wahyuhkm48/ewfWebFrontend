@@ -109,3 +109,24 @@ export type Filters = {
   from: string;
   to: string;
 };
+
+export type CompareRow = {
+  slug: string;
+  short: string;
+  label: string;
+  date: string;
+  close: number;
+  change: number | null;
+  change_percent: number | null;
+  change_20d_percent: number | null;
+  ma5: number | null;
+  ma20: number | null;
+  trend: "bullish" | "bearish" | "netral";
+};
+
+export type StatsResponse = {
+  instrument: string;
+  series: { date: string; close: number; ma5: number | null; ma20: number | null }[];
+  top_gains: { date: string; close: number; change: number; change_percent: number }[];
+  top_losses: { date: string; close: number; change: number; change_percent: number }[];
+};

@@ -2,18 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Calculator, Table } from "lucide-react";
+import { BarChart3, Calculator, Table } from "lucide-react";
 import { getInstruments } from "@/features/shared/market/api";
 import type { Instrument } from "../../../shared/market/types";
 import HistoryPanel from "./HistoryPanel";
 import PivotPanel, { type PivotPreset } from "./PivotPanel";
+import ComparePanel from "./ComparePanel";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import RevealGroup from "@/components/ui/RevealGroup";
 
-type Tab = "history" | "pivot";
+type Tab = "history" | "pivot" | "compare";
 
 const TABS: { id: Tab; query: string; label: string; icon: typeof Table }[] = [
   { id: "history", query: "historis", label: "Data Historis", icon: Table },
+  { id: "compare", query: "perbandingan", label: "Perbandingan", icon: BarChart3 },
   { id: "pivot", query: "kalkulator", label: "Pivot Point", icon: Calculator },
 ];
 
@@ -22,7 +24,7 @@ export default function AnalisaTabs() {
   const pathname = usePathname();
   const params = useSearchParams();
 
-  const tab: Tab = params.get("tab") === "kalkulator" ? "pivot" : "history";
+  const tab: Tab = TABS.find((t) => t.query === params.get("tab"))?.id ?? "history";
   const [instruments, setInstruments] = useState<Instrument[]>([]);
   const [preset, setPreset] = useState<PivotPreset | null>(null);
 
@@ -52,28 +54,31 @@ export default function AnalisaTabs() {
     <div id="panel" className="scroll-mt-28">
       <RevealGroup threshold={0.05}>
         <div className="reveal-zoom flex justify-center">
-            <SlidingTabs
-              variant="pill"
-              fill
-              ariaLabel="Alat analisa"
-              value={tab}
-              onChange={go}
-              options={TABS.map(({ id, label, icon: Icon }) => ({
-                value: id,
-                label: (
-                  <>
-                    <Icon size={15} /> {label}
-                  </>
-                ),
-              }))}
-            />
-          </div>
+          <SlidingTabs
+            variant="pill"
+            fill
+            ariaLabel="Alat analisa"
+            value={tab}
+            onChange={go}
+            options={TABS.map(({ id, label, icon: Icon }) => ({
+              value: id,
+              label: (
+                <>
+                  <Icon size={15} /> {label}
+                </>
+              ),
+            }))}
+          />
+        </div>
       </RevealGroup>
 
       <div className="mt-6 sm:mt-8">
-        {/* Kedua panel tetap terpasang agar filter dan hasil tidak hilang saat berpindah tab */}
+        {/* Semua panel tetap terpasang agar filter dan hasil tidak hilang saat berpindah tab */}
         <div hidden={tab !== "history"}>
           <HistoryPanel instruments={instruments} active={tab === "history"} onPivot={openPivot} />
+        </div>
+        <div hidden={tab !== "compare"}>
+          <ComparePanel active={tab === "compare"} />
         </div>
         <div hidden={tab !== "pivot"}>
           <PivotPanel key={preset?.id ?? 0} instruments={instruments} preset={preset} />
