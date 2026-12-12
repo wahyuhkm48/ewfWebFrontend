@@ -5,7 +5,7 @@ import { SESSION_COOKIE, endSession, isSameOrigin } from "@/lib/server/session";
 export const dynamic = "force-dynamic";
 
 // Endpoint penghasil token hanya boleh lewat /api/session/*, supaya token tidak sampai ke browser
-const BLOCKED = new Set(["auth/login", "auth/register"]);
+const BLOCKED = new Set(["auth/login", "auth/register", "auth/verify-email", "auth/resend-otp"]);
 
 async function forward(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
