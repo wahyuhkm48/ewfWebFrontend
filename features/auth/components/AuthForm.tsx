@@ -90,6 +90,14 @@ export default function AuthForm({ mode, active, onSwitch, className = "" }: Pro
     try {
       const res = await (mode === "signup" ? register : login)({ email: value, password });
       const next = new URLSearchParams(window.location.search).get("next");
+
+      // Email belum diverifikasi: simpan email di sessionStorage (bukan di URL), lanjut ke halaman kode
+      if (res.requires_verification) {
+        sessionStorage.setItem("ewf_verify_email", res.email);
+        router.replace(next ? `/verifikasi?next=${encodeURIComponent(next)}` : "/verifikasi");
+        return;
+      }
+
       router.replace(landingFor(res.user.role, next)); // kembali ke halaman yang tadi diminta bila sesuai peran
     } catch (err) {
       setLoading(false);

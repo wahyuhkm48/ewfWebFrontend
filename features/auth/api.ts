@@ -8,11 +8,13 @@ export type AuthUser = {
   role: "admin" | "user";
 };
 
-/** Token tidak lagi dikirim ke browser; hanya data pengguna. */
-export type AuthResponse = { user: AuthUser };
+/** Token tidak lagi dikirim ke browser; hanya data pengguna, atau perintah untuk verifikasi email. */
+export type AuthResponse =
+  | { user: AuthUser; requires_verification?: undefined }
+  | { requires_verification: true; email: string; user?: undefined };
 type Credentials = { email: string; password: string };
 
-const post = async (path: string, body: Credentials) => {
+const post = async (path: string, body: object) => {
   const res = await request<AuthResponse>(`${SESSION_API}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -25,6 +27,8 @@ const post = async (path: string, body: Credentials) => {
 
 export const register = (c: Credentials) => post("/register", c);
 export const login = (c: Credentials) => post("/login", c);
+export const verifyEmail = (b: { email: string; code: string }) => post("/verify", b);
+export const resendOtp = (b: { email: string }) => post("/resend", b);
 
 /** Menghapus sisa sesi versi lama (token dan data pengguna di localStorage). */
 export function clearSession() {
