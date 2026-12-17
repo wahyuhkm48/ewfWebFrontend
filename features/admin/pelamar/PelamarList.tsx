@@ -30,9 +30,6 @@ const STATUS_LABEL = Object.fromEntries(
   STATUS_OPTIONS.map((o) => [o.value, o.label]),
 ) as Record<ApplicantStatus, string>;
 
-// Lebar kerangka tiap kolom saat memuat, mengikuti lebar kolom tabel
-const SKELETON_WIDTHS = ["70%", "75%", "64px", "88px", "96px", "110px"];
-
 const STATUS_FILTER: { value: ListParams["status"]; label: string }[] = [
   { value: "", label: "Semua status" },
   ...STATUS_OPTIONS,

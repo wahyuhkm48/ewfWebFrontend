@@ -14,6 +14,7 @@ import { defaultFilters } from "../eksekutif/filters";
 import type { ExecFilters, KpiResponse } from "../eksekutif/types";
 import { fetchOptions } from "../pelamar/api";
 import type { JobOption } from "../pelamar/types";
+import { createScenario, deleteScenario, fetchScenarios, type SavedScenario } from "./api";
 import { baselineFrom, defaultAssumptions, simulate, type Assumptions, type Outcome } from "./model";
 
 const MAX_SCENARIOS = 3;
@@ -29,7 +30,7 @@ function diff(cur: number, base: number, fmt: (n: number) => string) {
   return Math.abs(d) < 0.5 ? "Sama dengan baseline" : `${d > 0 ? "+" : "−"}${fmt(Math.abs(d))} dari baseline`;
 }
 
-type Scenario = { name: string; out: Outcome };
+type Scenario = { id?: number; name: string; out: Outcome };
 
 const ROWS: [string, (o: Outcome) => string][] = [
   ["Pertumbuhan pelamar", (o) => `${formatSigned(o.assumptions.growthPct, 0)}%`],
@@ -74,12 +75,61 @@ function Simulator({ kpi }: Readonly<{ kpi: KpiResponse }>) {
   const initial = useMemo(() => defaultAssumptions(base), [base]);
   const baseline = useMemo(() => simulate(base, initial), [base, initial]);
   const [a, setA] = useState<Assumptions>(initial);
-  const [saved, setSaved] = useState<Scenario[]>([]);
+  const [saved, setSaved] = useState<SavedScenario[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const out = useMemo(() => simulate(base, a), [base, a]);
   const set = (patch: Partial<Assumptions>) => setA((p) => ({ ...p, ...patch }));
 
-  function save() {
-    setSaved((s) => (s.length >= MAX_SCENARIOS ? s : [...s, { name: `Skenario ${String.fromCharCode(65 + s.length)}`, out }]));
+  // Skenario tersimpan milik admin ini untuk periode dan filter yang sama
+  const context = useMemo(
+    () => ({ from: kpi.period.from, to: kpi.period.to, type: kpi.filters.type || null, job_id: kpi.filters.job_id ?? null }),
+    [kpi],
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchScenarios(context, controller.signal)
+      .then((rows) => !controller.signal.aborted && setSaved(rows))
+      .catch((e: Error) => !controller.signal.aborted && e.name !== "AbortError" && setNotice(e.message));
+
+    return () => controller.abort();
+  }, [context]);
+
+  async function save() {
+    if (busy || saved.length >= MAX_SCENARIOS) return;
+
+    const used = new Set(saved.map((s) => s.name));
+    const name = ["A", "B", "C"].map((c) => `Skenario ${c}`).find((n) => !used.has(n)) ?? `Skenario ${saved.length + 1}`;
+
+    setBusy(true);
+    setNotice(null);
+
+    try {
+      const row = await createScenario(context, name, a);
+      setSaved((s) => [...s, row]);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Skenario gagal disimpan.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(id: number) {
+    if (busy) return;
+
+    setBusy(true);
+    setNotice(null);
+
+    try {
+      await deleteScenario(id);
+      setSaved((s) => s.filter((x) => x.id !== id));
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Skenario gagal dihapus.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   const funnel: [string, number, number][] = [
@@ -89,7 +139,10 @@ function Simulator({ kpi }: Readonly<{ kpi: KpiResponse }>) {
     ["Diterima", out.hired, baseline.hired],
   ];
   const peak = Math.max(1, ...funnel.flatMap(([, cur, old]) => [cur, old]));
-  const columns: Scenario[] = [{ name: "Baseline", out: baseline }, ...saved];
+  const columns: Scenario[] = [
+    { name: "Baseline", out: baseline },
+    ...saved.map((s) => ({ id: s.id, name: s.name, out: simulate(base, s.assumptions) })),
+  ];
 
   if (base.applicants === 0) {
     return <div className="rp-note" role="status">Belum ada pelamar pada periode ini, jadi simulasi belum punya angka dasar. Ubah periode atau jalankan seeder dan ETL.</div>;
@@ -173,22 +226,23 @@ function Simulator({ kpi }: Readonly<{ kpi: KpiResponse }>) {
         <div className="rp-panel-head">
           <div>
             <h2>Bandingkan skenario</h2>
-            <p>Simpan hingga {MAX_SCENARIOS} skenario untuk dibandingkan dengan baseline</p>
+            <p>Simpan hingga {MAX_SCENARIOS} skenario untuk periode dan filter ini. Skenario tersimpan di akun Anda dan tetap ada setelah halaman dimuat ulang.</p>
           </div>
-          <button type="button" className="rp-btn" onClick={save} disabled={saved.length >= MAX_SCENARIOS}>
-            <Save size={15} aria-hidden="true" /> Simpan skenario
+          <button type="button" className="rp-btn" onClick={save} disabled={busy || saved.length >= MAX_SCENARIOS}>
+            <Save size={15} aria-hidden="true" /> {busy ? "Memproses…" : "Simpan skenario"}
           </button>
         </div>
+        {notice && <div className="lw-error rp-alert" role="alert">{notice}</div>}
         <div className="lw-scroll">
           <table className="lw-table rp-table ex-table">
             <thead>
               <tr>
                 <th>Indikator</th>
-                {columns.map((c, i) => (
+                {columns.map((c) => (
                   <th key={c.name} className="ex-r">
                     {c.name}
-                    {i > 0 && (
-                      <button type="button" className="wi-x" aria-label={`Hapus ${c.name}`} onClick={() => setSaved((s) => s.filter((x) => x.name !== c.name))}>
+                    {c.id !== undefined && (
+                      <button type="button" className="wi-x" aria-label={`Hapus ${c.name}`} disabled={busy} onClick={() => c.id !== undefined && remove(c.id)}>
                         <X size={13} aria-hidden="true" />
                       </button>
                     )}
@@ -248,7 +302,7 @@ export default function WhatIfPage() {
     });
   }
 
-  // Ganti periode/filter = angka dasar baru, jadi simulator dibuat ulang dan skenario tersimpan dikosongkan
+  // Ganti periode/filter = angka dasar baru, jadi simulator dibuat ulang dan skenario tersimpan dimuat ulang sesuai periode dan filter
   const simulatorKey = kpi ? `${kpi.period.from}|${kpi.period.to}|${kpi.filters.type}|${kpi.filters.job_id}|${kpi.data_as_of}` : "";
 
   return (
